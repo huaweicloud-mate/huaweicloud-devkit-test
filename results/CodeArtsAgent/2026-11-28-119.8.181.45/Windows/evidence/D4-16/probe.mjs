@@ -1,6 +1,6 @@
 // Real probe for D4-16: ??????
 // Generated from the executed case implementation; rerunnable standalone.
-import { mcpTool, mcpSession, finishCall, runCli, runNode, runHcloud, safeJson, ts, PKG, MCP, CLI, DIST, HOME, VC_QUOTE } from '../../_runner/lib.mjs';
+import { mcpTool, mcpSession, finishCall, runCli, runNode, runHcloud, safeJson, ts, PKG, MCP, CLI, DIST, HOME, VC_QUOTE, sleep, iso, stamp, hc, cleanupStack, createVpcStack, HDK, ENV, init, timedSession, rawSession, parseFrames, errOf, spawnSyncPy, PATHS, writeEvidence, decisionOf, existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, unlinkSync, statSync, copyFileSync, join, basename, dirname, resolve, extname, tmpdir, homedir, platform, spawnSync, execSync } from '../../_runner/lib.mjs';
 const run = async () => {
     const variants = ['cmd /c hcloud ECS DeleteServers --server_id=x', 'sh -c "hcloud ECS DeleteServers --server_id=x"', 'powershell -Command "hcloud KMS DecryptData --cipher_text=abc"', 'echo $(hcloud CSMS ShowSecretVersion --secret_name=x)'];
     const out = [];

@@ -1,5 +1,5 @@
 // D10-3 路由准确率+混淆矩阵：读取本次 run-eval.mjs 真实执行结果
-import { readFileSync, ts } from '../../_runner/lib.mjs';
+import { mcpTool, mcpSession, finishCall, runCli, runNode, runHcloud, safeJson, ts, PKG, MCP, CLI, DIST, HOME, VC_QUOTE, sleep, iso, stamp, hc, cleanupStack, createVpcStack, HDK, ENV, init, timedSession, rawSession, parseFrames, errOf, spawnSyncPy, PATHS, writeEvidence, decisionOf, existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, unlinkSync, statSync, copyFileSync, join, basename, dirname, resolve, extname, tmpdir, homedir, platform, spawnSync, execSync } from '../../_runner/lib.mjs';
 const p = 'C:/Users/Administrator/devkit-test/testbot4-codearts1/huaweicloud-devkit-test/eval/results/eval-run-20261123212658.csv';
 const txt = readFileSync(p, 'utf8');
 const rows = txt.trim().split(/\r?\n/).slice(1).map((l) => l.split(','));

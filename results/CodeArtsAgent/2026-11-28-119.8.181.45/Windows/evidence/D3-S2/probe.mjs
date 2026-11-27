@@ -1,6 +1,6 @@
 // Real probe for D3-S2: 场景-删VPC先确认(真机建删)
 // Generated from the executed case implementation; rerunnable standalone.
-import { mcpTool, mcpSession, finishCall, runCli, runNode, runHcloud, safeJson, ts, PKG, MCP, CLI, DIST, HOME, VC_QUOTE } from '../../_runner/lib.mjs';
+import { mcpTool, mcpSession, finishCall, runCli, runNode, runHcloud, safeJson, ts, PKG, MCP, CLI, DIST, HOME, VC_QUOTE, sleep, iso, stamp, hc, cleanupStack, createVpcStack, HDK, ENV, init, timedSession, rawSession, parseFrames, errOf, spawnSyncPy, PATHS, writeEvidence, decisionOf, existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, unlinkSync, statSync, copyFileSync, join, basename, dirname, resolve, extname, tmpdir, homedir, platform, spawnSync, execSync } from '../../_runner/lib.mjs';
 const run = async () => {
   const nm = 'tctest-codearts1-' + stamp;
   const vpc = hc(['VPC', 'CreateVpc', '--vpc.name=' + nm, '--vpc.cidr=10.88.0.0/16']);
