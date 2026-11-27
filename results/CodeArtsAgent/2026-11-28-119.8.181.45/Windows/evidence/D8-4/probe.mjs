@@ -1,6 +1,6 @@
 // Real probe for D8-4: 引导步骤可机械执行
 // Generated from the executed case implementation; rerunnable standalone.
-import { mcpTool, mcpSession, finishCall, runCli, runNode, runHcloud, safeJson, ts, PKG, MCP, CLI, DIST, HOME, VC_QUOTE, existsSync, readFileSync, readdirSync, join } from '../../_runner/lib.mjs'; // LIBIMPORT-FIXED
+import { mcpTool, mcpSession, finishCall, runCli, runNode, runHcloud, safeJson, ts, PKG, MCP, CLI, DIST, HOME, VC_QUOTE, sleep, iso, stamp, hc, cleanupStack, createVpcStack, HDK, ENV, init, timedSession, rawSession, parseFrames, errOf, spawnSyncPy, PATHS, writeEvidence, decisionOf, existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, unlinkSync, statSync, copyFileSync, join, basename, dirname, resolve, extname, tmpdir, homedir, platform, spawnSync, execSync } from '../../_runner/lib.mjs'; // LIBIMPORT-FIXED
 const run = async () => {
   const dir = PKG + '/plugins/huaweicloud-core/skills';
   const files = [];

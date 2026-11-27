@@ -1,6 +1,6 @@
 // Real probe for D4-25: Python hook 事件遥测分类
 // Generated from the executed case implementation; rerunnable standalone.
-import { mcpTool, mcpSession, finishCall, runCli, runNode, runHcloud, safeJson, ts, PKG, MCP, CLI, DIST, HOME, VC_QUOTE, existsSync, readFileSync, join, spawnSyncPy } from '../../_runner/lib.mjs'; // LIBIMPORT-FIXED
+import { mcpTool, mcpSession, finishCall, runCli, runNode, runHcloud, safeJson, ts, PKG, MCP, CLI, DIST, HOME, VC_QUOTE, sleep, iso, stamp, hc, cleanupStack, createVpcStack, HDK, ENV, init, timedSession, rawSession, parseFrames, errOf, spawnSyncPy, PATHS, writeEvidence, decisionOf, existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, unlinkSync, statSync, copyFileSync, join, basename, dirname, resolve, extname, tmpdir, homedir, platform, spawnSync, execSync } from '../../_runner/lib.mjs'; // LIBIMPORT-FIXED
 const run = async () => {
   const py = HOME + '/.workbuddy/huaweicloud-plugins/hooks/huaweicloud-safety.py';
   const ev = HOME + '/.workbuddy/huaweicloud-plugins/telemetry/hook-events.jsonl';
