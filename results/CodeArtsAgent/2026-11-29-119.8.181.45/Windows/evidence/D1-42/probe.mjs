@@ -2,7 +2,7 @@
 // Generated from the executed case implementation; rerunnable standalone.
 import { mcpTool, mcpSession, finishCall, runCli, runNode, runHcloud, safeJson, ts, PKG, MCP, CLI, DIST, HOME, VC_QUOTE, sleep, iso, stamp, hc, cleanupStack, createVpcStack, HDK, ENV, init, timedSession, rawSession, parseFrames, errOf, spawnSyncPy, PATHS, writeEvidence, decisionOf, existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, unlinkSync, statSync, copyFileSync, join, basename, dirname, resolve, extname, tmpdir, homedir, platform, spawnSync, execSync } from '../../_runner/lib.mjs'; // LIBIMPORT-FIXED
 const run = async () => {
-  const uc = await import('file:///' + (await import('./lib.mjs')).DIST + '/update-check.mjs');
+  const uc = await import('file:///' + (await import('./lib.mjs')).DIST + '/update-check.js');
   const h = iso('d142');
   const file = join(h, 'skip-state.json');
   uc.writeSkipState(file, '1.1.15', { at: Date.now() - 1000, days: 3 });

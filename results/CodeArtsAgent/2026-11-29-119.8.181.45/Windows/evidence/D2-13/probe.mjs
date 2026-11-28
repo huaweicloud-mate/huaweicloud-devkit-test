@@ -3,7 +3,7 @@
 import { mcpTool, mcpSession, finishCall, runCli, runNode, runHcloud, safeJson, ts, PKG, MCP, CLI, DIST, HOME, VC_QUOTE, sleep, iso, stamp, hc, cleanupStack, createVpcStack, HDK, ENV, init, timedSession, rawSession, parseFrames, errOf, spawnSyncPy, PATHS, writeEvidence, decisionOf, existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, unlinkSync, statSync, copyFileSync, join, basename, dirname, resolve, extname, tmpdir, homedir, platform, spawnSync, execSync } from '../../_runner/lib.mjs'; // LIBIMPORT-FIXED
 const run = async () => {
   const h = iso('d213');
-  const cred = await import('file:///' + DIST + '/auth/credentials.mjs');
+  const cred = await import('file:///' + DIST + '/auth/credentials.js');
   cred.writeGlobalCredentials({ ak: 'AK_S1_000000000000', sk: 'SK_S1_0000000000000000000000000000', region: 'cn-north-4', configuredBySession: true }, { home: h });
   const withEnv = cred.resolveCredentials ? cred.resolveCredentials({ ...process.env, HW_ACCESS_KEY: 'AK_ENV_0000000000', HW_SECRET_KEY: 'SK_ENV_000000000000000000000000000' }, { home: h }) : null;
   const fixture = 'C:/Users/Administrator/devkit-test/testbot4-codearts1/huaweicloud-devkit-test/eval/harness/fixtures/d2-13-s1-env.mjs';
