@@ -23,8 +23,8 @@ function rec(id, title, ok, actual, expected, detail = '') {
   if (detail) console.log('    ' + detail);
 }
 
-const backup = await import(new URL(`file://${hdkSrc}/mcp-config-backup.mjs`));
-const merge = await import(new URL(`file://${hdkSrc}/mcp-config-merge.mjs`));
+const backup = await import(new URL(`file://${hdkSrc}/mcp-config-backup.js`));
+const merge = await import(new URL(`file://${hdkSrc}/mcp-config-merge.js`));
 
 const tmp = join(tmpdir(), `d8-10-mcp-${Date.now()}`);
 mkdirSync(tmp, { recursive: true });

@@ -2,6 +2,7 @@
 // Generated from the executed case implementation; rerunnable standalone.
 import { mcpTool, mcpSession, finishCall, runCli, runNode, runHcloud, safeJson, ts, PKG, MCP, CLI, DIST, HOME, VC_QUOTE, sleep, iso, stamp, hc, cleanupStack, createVpcStack, HDK, ENV, init, timedSession, rawSession, parseFrames, errOf, spawnSyncPy, PATHS, writeEvidence, decisionOf, existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, unlinkSync, statSync, copyFileSync, join, basename, dirname, resolve, extname, tmpdir, homedir, platform, spawnSync, execSync } from '../../_runner/lib.mjs';
 const run = async () => {
+  const RO = JSON.parse(readFileSync(homedir() + '/.config/huaweicloud/credentials.readonly.json', 'utf8'));
   const roArgs = ['--cli-region=cn-north-4', '--cli-access-key=' + RO.ak, '--cli-secret-key=' + RO.sk];
   const roList = spawnSync('hcloud', ['ECS', 'ListServersDetails', ...roArgs], { encoding: 'utf8', timeout: 180000, windowsHide: true });
   const roOk = roList.status === 0 && /servers|count/i.test(roList.stdout || '');
