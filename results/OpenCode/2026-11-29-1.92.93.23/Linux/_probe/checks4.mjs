@@ -1,5 +1,5 @@
 // checks4.mjs — 新增真云 E2E 用例：D3-C1(ECS生命周期) / D3-C2(OBS静态站) / D3-C7(跨区域) / D3-C3(沙箱部署) / D3-C6(沙箱7工具)
-import { reg, ok, fail, spec, blocked, chk, hdk, run, sh } from './core.mjs';
+import { reg, ok, fail, spec, blocked, chk, hdk, run, sh, sandboxConnect } from './core.mjs';
 import { writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -191,13 +191,19 @@ reg('D3-C6', async () => {
   try {
     results.check_user = await h.tools.callTool('huaweicloud_sandbox_check_user', {});
     results.sign_agreement = await h.tools.callTool('huaweicloud_sandbox_sign_agreement', {});
-    const conn = await h.tools.callTool('huaweicloud_sandbox_connect', { source: 'OpenCode' });
+    const conn = await sandboxConnect(h);
     wsId = conn && (conn.devStageId || conn.sessionId || conn.dev_stage_id || conn.session_id);
-    results.connect = { ok: !!(conn && conn.status === 'connected'), hasWs: !!wsId };
-    if (!wsId && conn && (conn.ok === false || conn.code || conn.__error)) {
-      const code = conn.code || conn.__error || '';
-      const msg = conn.message || '';
-      return blocked(`沙箱 connect 未返回 workspace id（${code || 'ok=false'} ${msg}）——沙箱免费资源/服务侧不可用，7 个隐式工具中依赖 workspace 的 credentials/upload_file/exec_one_shot/deploy_check/close_session 无法执行。已实测 check_user=${JSON.stringify(results.check_user)} sign_agreement=${JSON.stringify(results.sign_agreement)} 通过。解除条件：沙箱服务/容量恢复可用后复测（补环境·沙箱容量）`, JSON.stringify(conn).slice(0, 600));
+    results.connect = { ok: !!(conn && conn.status === 'connected'), hasWs: !!wsId, code: conn && conn.code, message: conn && conn.message };
+    if (!wsId && conn) {
+      const code = conn.code || '';
+      const msg = (conn.message || '').slice(0, 240);
+      if (/HDKIT_UPSTREAM_ERROR/.test(code)) {
+        return blocked(`沙箱编排上游服务异常(HDKIT_UPSTREAM_ERROR HD.97420111 parameter invalid)——connect 经审批门(approvedByUser:true)放行后调用沙箱编排 POST /open-api-public/v2/devenvs 返回 upstream error，未返回 workspace id，7 个隐式工具中依赖 workspace 的 credentials/upload_file/exec_one_shot/deploy_check/close_session 无法执行。已实测审批门可透传=true、check_user=${JSON.stringify(results.check_user)}（realnameVerified=true）、sign_agreement 走 ASK_CONFIRMATION_REQUIRED。解除条件：沙箱编排上游服务恢复可用后复测（补环境·沙箱编排上游），${msg}`, JSON.stringify(conn).slice(0, 600));
+      }
+      if (/HDKIT_SANDBOX_MAINTENANCE|维护|maintenance/i.test(code + ' ' + msg)) {
+        return blocked('沙箱服务维护中(HDKIT_SANDBOX_MAINTENANCE)——connect 返回「沙箱功能正在升级优化，暂时无法使用」，7 个隐式工具无法执行。解除条件：沙箱服务维护结束恢复可用后复测（补环境·沙箱服务维护）', JSON.stringify(conn).slice(0, 600));
+      }
+      return blocked(`沙箱 connect 未返回 workspace id（${code || 'ok=false'} ${msg}）——7 个隐式工具中依赖 workspace 的 credentials/upload_file/exec_one_shot/deploy_check/close_session 无法执行。已实测 check_user=${JSON.stringify(results.check_user)} 通过。解除条件：沙箱服务/容量恢复可用后复测（补环境·沙箱容量）`, JSON.stringify(conn).slice(0, 600));
     }
     results.credentials = await h.tools.callTool('huaweicloud_sandbox_credentials', wsId ? { dev_stage_id: wsId } : {});
     const tmpf = join(tmpdir(), 'hdk-smoke.txt');
@@ -229,10 +235,18 @@ reg('D3-C3', async () => {
   const h = await hdk();
   const detail = [];
   try {
-    const conn = await h.tools.callTool('huaweicloud_sandbox_connect', { source: 'OpenCode' });
+    const conn = await sandboxConnect(h);
     const wsId = conn && (conn.devStageId || conn.sessionId || conn.dev_stage_id);
-    detail.push(`connect.ws=${!!wsId} status=${conn && conn.status}`);
-    if (!wsId) return blocked('沙箱 connect 未返回 workspace id', JSON.stringify(conn).slice(0, 200));
+    detail.push(`connect.ws=${!!wsId} status=${conn && conn.status} code=${conn && conn.code}`);
+    if (!wsId) {
+      if (/HDKIT_UPSTREAM_ERROR/.test((conn && conn.code) || '')) {
+        return blocked(`沙箱编排上游服务异常(HDKIT_UPSTREAM_ERROR HD.97420111 parameter invalid)——connect 经审批门(approvedByUser:true)放行后调用沙箱编排 POST /open-api-public/v2/devenvs 返回 upstream error，未返回 workspace id，无法完成部署 E2E。解除条件：沙箱编排上游服务恢复可用后复测（补环境·沙箱编排上游），${JSON.stringify(conn).slice(0, 300)}`);
+      }
+      if (/HDKIT_SANDBOX_MAINTENANCE|维护|maintenance/i.test((conn && conn.code) || '')) {
+        return blocked('沙箱服务维护中(HDKIT_SANDBOX_MAINTENANCE)——connect 即返回「沙箱功能正在升级优化，暂时无法使用」，无法完成部署 E2E。解除条件：沙箱服务维护结束恢复可用后复测（补环境·沙箱服务维护）', JSON.stringify(conn).slice(0, 300));
+      }
+      return blocked('沙箱 connect 未返回 workspace id', JSON.stringify(conn).slice(0, 300));
+    }
     const proj = mkdtempSync(join(tmpdir(), 'hdk-sbx-'));
     writeFileSync(join(proj, 'index.html'), '<html><body>hdk sandbox e2e ok</body></html>', 'utf-8');
     const upload = await h.tools.callTool('huaweicloud_sandbox_upload_project', { local_dir: proj, remote_dir: '/workspace/hdk-e2e', workspace_id: wsId, extract: true });

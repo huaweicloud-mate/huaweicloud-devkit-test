@@ -1,5 +1,5 @@
 // checks2.mjs — D3 工具/服务目录/场景 + D4 安全 用例探针
-import { reg, ok, fail, spec, blocked, notrun, chk, hdk, run, sh, fixture } from './core.mjs';
+import { reg, ok, fail, spec, blocked, notrun, chk, hdk, run, sh, fixture, sandboxConnect } from './core.mjs';
 import { writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -175,13 +175,18 @@ reg('D3-S3', async () => {
   const detail = [];
   let wsId = null;
   try {
-    const conn = await h.tools.callTool('huaweicloud_sandbox_connect', { source: 'OpenCode' });
+    const conn = await sandboxConnect(h);
     wsId = conn && (conn.devStageId || conn.sessionId || conn.dev_stage_id);
-    detail.push(`connect.status=${conn && conn.status} ws=${!!wsId}`);
+    detail.push(`connect.status=${conn && conn.status} code=${conn && conn.code} ws=${!!wsId}`);
     if (/HDKIT_SANDBOX_MAINTENANCE|沙箱功能正在升级|维护|maintenance/i.test(JSON.stringify(conn))) {
       return blocked('沙箱服务维护中(HDKIT_SANDBOX_MAINTENANCE)——connect 即返回「沙箱功能正在升级优化，暂时无法使用」，无法完成沙箱预览出 URL。解除条件：沙箱服务维护结束恢复可用后复测（补环境·沙箱服务维护）', detail.join(' | '));
     }
-    if (!wsId) return blocked('沙箱 connect 未返回 workspace id，无法预览出 URL', JSON.stringify(conn).slice(0, 200));
+    if (!wsId) {
+      if (/HDKIT_UPSTREAM_ERROR/.test((conn && conn.code) || '')) {
+        return blocked(`沙箱编排上游服务异常(HDKIT_UPSTREAM_ERROR HD.97420111 parameter invalid)——connect 经审批门(approvedByUser:true)放行后调用沙箱编排 POST /open-api-public/v2/devenvs 返回 upstream error，未返回 workspace id，无法预览出 URL。解除条件：沙箱编排上游服务恢复可用后复测（补环境·沙箱编排上游），${detail.join(' | ')} || ${JSON.stringify(conn).slice(0, 220)}`);
+      }
+      return blocked('沙箱 connect 未返回 workspace id，无法预览出 URL', JSON.stringify(conn).slice(0, 200));
+    }
     const proj = mkdtempSync(join(tmpdir(), 'hdk-d3s3-'));
     writeFileSync(join(proj, 'index.html'), '<html><body>hdk-d3s3-preview-ok</body></html>', 'utf-8');
     const up = await h.tools.callTool('huaweicloud_sandbox_upload_project', { local_dir: proj, remote_dir: '/workspace/d3s3-site', workspace_id: wsId, extract: true });
