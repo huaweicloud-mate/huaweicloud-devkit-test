@@ -1,0 +1,4 @@
+import { mcpTool, mcpSession, finishCall, runCli, runNode, runHcloud, safeJson, ts, PKG, MCP, CLI, DIST, HOME, VC_QUOTE, sleep, iso, stamp, hc, cleanupStack, createVpcStack, HDK, ENV, init, timedSession, rawSession, parseFrames, errOf, spawnSyncPy, PATHS, writeEvidence, decisionOf, existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, unlinkSync, statSync, copyFileSync, join, basename, dirname, resolve, extname, tmpdir, homedir, platform, spawnSync, execSync } from '../../_runner/lib.mjs';
+const lo = await mcpTool('huaweicloud_list_operations', { service: 'WAF' }, 60000);
+const pl = await mcpTool('huaweicloud_plan_cli_command', { vendorConfirmed: VC_QUOTE, args: ['WAF','ListPolicies'], allowWrites: false }, 60000);
+console.log(JSON.stringify({ listOk: lo.ok, listLen: (lo.text||'').length, classification: pl.parsed && pl.parsed.classification }, null, 2));
