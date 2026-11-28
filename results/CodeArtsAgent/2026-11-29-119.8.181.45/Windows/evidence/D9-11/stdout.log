@@ -1,9 +1,9 @@
 {
   "caseId": "D9-11",
-  "status": "FAIL",
-  "why": "see stdout.txt",
-  "executedAt": "20261129053043",
+  "status": "PASS",
+  "why": "pass=11 fail=0",
+  "executedAt": "20261129053313",
   "result": {
-    "raw_tail": ""
+    "raw_tail": ",\"serverConns\":0})\n    服务端 closeConnection 后客户端收到 close 且连接清零\nPASS  D9-11-LC-reconnect  断开后可重新建连 => {\"reconnected\":true,\"serverConns\":1} (期望 {\"reconnected\":true,\"serverConns\":1})\nPASS  D9-11-LC-close-idempotent  close() 幂等（二次调用不报错） => {\"closeTwiceOk\":true} (期望 {\"closeTwiceOk\":true})\nPASS  D9-11-LC-post-close-reject  关闭后新连接被拒绝 => {\"error\":true} (期望 {\"error\":true})\n    server 已 close，新连接应失败\nPASS  D9-11-LC-frame-log  frameLog 记录了生命周期帧 => {\"totalFrames\":8,\"hasIn\":true,\"hasOut\":true} (期望 {\"totalFrames\":\">0\",\"hasIn\":true,\"hasOut\":true})\n\n=== D9-11 WebSocket 隧道通道生命周期 ===  pass=11 fail=0\nRESULT: PASS\n"
   }
 }
