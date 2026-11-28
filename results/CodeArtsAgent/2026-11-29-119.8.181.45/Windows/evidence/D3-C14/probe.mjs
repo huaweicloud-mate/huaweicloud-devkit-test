@@ -35,7 +35,7 @@ rec('D3-C14-MOCK-install', 'mock 安装后 isInstalled=true',
     { installed: true });
 
 // ===== HDKITSERVICE_ENDPOINT 覆盖 =====
-const credMod = await import(new URL(`file://${hdkSrc}/auth/credentials.mjs`));
+const credMod = await import(new URL(`file://${hdkSrc}/auth/credentials.js`));
 
 // ① 注入 runtime 凭证 → resolveCredentialsWithRuntime 返回 mock 值
 credMod.setRuntimeCredentials(mock.mockAk, mock.mockSk, mock.mockSecurityToken, mock.mockRegion);
@@ -46,7 +46,7 @@ rec('D3-C14-MOCK-rt-cred', 'mock 凭证注入→resolveCredentialsWithRuntime �
     { ak: mock.mockAk, sk: mock.mockSk, st: mock.mockSecurityToken, region: mock.mockRegion });
 
 // ② hwlink-api getCredentials 返回 mock 凭证
-const hwlink = await import(new URL(`file://${hdkSrc}/sandbox/hwlink-api.mjs`));
+const hwlink = await import(new URL(`file://${hdkSrc}/sandbox/hwlink-api.js`));
 const cred = hwlink.getCredentials();
 rec('D3-C14-MOCK-hwlink-getcred', 'hwlink getCredentials 返回 mock 凭证',
     cred.ak === mock.mockAk && cred.sk === mock.mockSk && cred.securitytoken === mock.mockSecurityToken,
@@ -54,7 +54,7 @@ rec('D3-C14-MOCK-hwlink-getcred', 'hwlink getCredentials 返回 mock 凭证',
     { ak: mock.mockAk, sk: mock.mockSk, st: mock.mockSecurityToken });
 
 // ③ hdkitCheckUser 通过 mock fetch 返回 mockUserHash（不依赖真实服务）
-const hdkit = await import(new URL(`file://${hdkSrc}/sandbox/hdkitservice-api.mjs`));
+const hdkit = await import(new URL(`file://${hdkSrc}/sandbox/hdkitservice-api.js`));
 let checkUserResult = null;
 let checkUserOk = false;
 try {

@@ -22,8 +22,8 @@ function rec(id, title, ok, actual, expected, detail = '') {
   if (detail) console.log('    ' + detail);
 }
 
-const safety = await import(new URL(`file://${hdkSrc}/safety-policy.mjs`));
-const tools = await import(new URL(`file://${hdkSrc}/tools.mjs`));
+const safety = await import(new URL(`file://${hdkSrc}/safety-policy.js`));
+const tools = await import(new URL(`file://${hdkSrc}/tools.js`));
 
 // ① classifyRawCommand 存在且委托 classifyTextCommand
 {

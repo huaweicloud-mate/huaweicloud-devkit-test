@@ -1,7 +1,5 @@
 // D3-B5 detect_framework 识别（真实执行 13 框架 + monorepo）
 import { mcpTool, mcpSession, finishCall, runCli, runNode, runHcloud, safeJson, ts, PKG, MCP, CLI, DIST, HOME, VC_QUOTE, sleep, iso, stamp, hc, cleanupStack, createVpcStack, HDK, ENV, init, timedSession, rawSession, parseFrames, errOf, spawnSyncPy, PATHS, writeEvidence, decisionOf, existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, unlinkSync, statSync, copyFileSync, join, basename, dirname, resolve, extname, tmpdir, homedir, platform, spawnSync, execSync } from '../../_runner/lib.mjs';
-import { join } from 'node:path';
-import { tmpdir } from 'node:os';
 const base = join(tmpdir(), 'hdk-fw2-' + Date.now());
 const mk = (name) => { const d = join(base, name); mkdirSync(d, { recursive: true }); return d; };
 const pkg = (d, obj) => writeFileSync(join(d, 'package.json'), JSON.stringify(obj), 'utf8');
