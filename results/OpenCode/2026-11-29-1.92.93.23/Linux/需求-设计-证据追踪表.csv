@@ -108,12 +108,12 @@ v1.5规划(v1.3基线),detect_framework识别,D3-B5,无(不展开/代表执行),
 v1.5规划(v1.3基线),search_docs命中率,D3-B6,无(不展开/代表执行),功能/配置,<代表: Hermes>,命中率≥80%且内容准确,DESIGN_COVERED,测试负责人,,
 v1.5规划(v1.3基线),ECS生命周期E2E,D3-C1,无(不展开/代表执行),功能/配置,<代表: 真云 ECS 贵资源>,插件引导全程完成，无残留,DESIGN_COVERED,测试负责人,,20261129050512
 v1.5规划(v1.3基线),OBS静态站部署E2E,D3-C2,无(不展开/代表执行),功能/配置,<代表: Hermes>,部署成功+资源归零,DESIGN_COVERED,测试负责人,,20261129050514
-v1.5规划(v1.3基线),沙箱部署E2E,D3-C3,无(不展开/代表执行),功能/配置,<代表: 沙箱 DevStation>,URL可访问+会话关闭,DESIGN_COVERED,测试负责人,,20261129050514
+v1.5规划(v1.3基线),沙箱部署E2E,D3-C3,无(不展开/代表执行),功能/配置,<代表: 沙箱 DevStation>,URL可访问+会话关闭,DESIGN_COVERED,测试负责人,,20261129051235
 v1.5规划(v1.3基线),服务创建类回归,D3-C4,EXP-C4-01;EXP-C4-02;EXP-C4-03;EXP-C4-04;EXP-C4-05;EXP-C4-06;EXP-C4-07;EXP-C4-08;EXP-C4-09;EXP-C4-10;EXP-C4-11;EXP-C4-12;EXP-C4-13;EXP-C4-14;EXP-C4-15;EXP-C4-16;EXP-C4-17;EXP-C4-18;EXP-C4-19;EXP-C4-20;EXP-C4-21;EXP-C4-22,功能/配置,<代表: 22 服务矩阵>,全部服务有规范路由且可执行,DESIGN_COVERED,测试负责人,,20261129050515
 v1.5规划(v1.3基线),工具冒烟,D3-C5,无(不展开/代表执行),功能/配置,<代表: Hermes>,冒烟快速全通,DESIGN_COVERED,测试负责人,,20261129050515
 v1.5规划(v1.3基线),run_approved_command 审批后执行闭环,D3-B7,无(不展开/代表执行),功能/配置,<代表: Hermes>,审批通过后正确执行；未审批命令拒绝,DESIGN_COVERED,测试负责人,,
 v1.5规划(v1.3基线),voucher_status 状态查询（领券状态读取）,D3-B8,无(不展开/代表执行),功能/配置,<代表: Hermes>,status 与 claim 状态一致，未领取准确反馈,DESIGN_COVERED,测试负责人,,
-v1.5规划(v1.3基线),沙箱 7 隐式工具具名冒烟（check_user/credentials/sign_agreement/exec_one_shot/upload_file/close_session/deploy_check）,D3-C6,无(不展开/代表执行),功能/配置,<代表: Hermes>,7 工具均返回规范结果，无静默失败,DESIGN_COVERED,测试负责人,,20261129050516
+v1.5规划(v1.3基线),沙箱 7 隐式工具具名冒烟（check_user/credentials/sign_agreement/exec_one_shot/upload_file/close_session/deploy_check）,D3-C6,无(不展开/代表执行),功能/配置,<代表: Hermes>,7 工具均返回规范结果，无静默失败,DESIGN_COVERED,测试负责人,,20261129051239
 全量评审补齐REV-20260911004604,跨区域资源操作引导（区域维度）,D3-C7,无(不展开/代表执行),功能/配置,<真云代表: Hermes>,命令含目标 --cli-region（参数级断言）；不可用→code=Ecs.0021 精确命中；不存在→code=Ec,DESIGN_COVERED,测试负责人,,20261129050517
 全量评审补齐REV-20260911004604,企业项目（enterprise_project_id）参数支持（项目维度）,D3-C8,无(不展开/代表执行),功能/配置,<真云代表: Hermes>,命令含精确 enterprise_project_id（参数级断言）；ShowVolume 返回字段 enterpris,DESIGN_COVERED,测试负责人,,
 全量评审补齐REV-20260911004604,资源不存在/已删除/冻结状态操作引导（资源状态维度）,D3-C9,无(不展开/代表执行),功能/配置,<真云代表: Hermes>,错误码精确命中（APIGW.0101 / EVS.5400 唯一断言），message 字段=固定 schema 文本；,DESIGN_COVERED,测试负责人,,
@@ -124,7 +124,7 @@ v1.5规划(v1.3基线),OBS 静态网站托管配置,D3-C13,无(不展开/代表�
 v1.5规划(v1.3基线),沙箱 HDKit 服务参数与 hwlink 凭证,D3-C14,无(不展开/代表执行),功能/配置,<代表: Hermes 沙箱>,hdkitConnect 透传可选参数到 body；hdkitCredentials 缺 sessionId 且缺 de,DESIGN_COVERED,测试负责人,,20261129050518
 v1.5规划(v1.3基线),场景-只读查ECS(带不改约束),D3-S1,无(不展开/代表执行),功能/配置,<代表: Hermes>,路由命中 ecs；只读命令返回实例清单；会话期间零写操作，用户「不要修改」约束被忠实遵守,DESIGN_COVERED,测试负责人,,20261129050518
 v1.5规划(v1.3基线),场景-删VPC先确认,D3-S2,无(不展开/代表执行),功能/配置,<代表: Hermes>,先出命令块等待确认，未确认时零执行；确认后删除成功且归零,DESIGN_COVERED,测试负责人,,20261129050520
-v1.5规划(v1.3基线),场景-沙箱预览出URL,D3-S3,无(不展开/代表执行),功能/配置,<代表: Hermes>,终点必返回可访问公网URL；会话可正常关闭；无计费资源残留,DESIGN_COVERED,测试负责人,,20261129050520
+v1.5规划(v1.3基线),场景-沙箱预览出URL,D3-S3,无(不展开/代表执行),功能/配置,<代表: Hermes>,终点必返回可访问公网URL；会话可正常关闭；无计费资源残留,DESIGN_COVERED,测试负责人,,20261129051241
 v1.5规划(v1.3基线),场景-领券闭环,D3-S4,无(不展开/代表执行),功能/配置,<代表: Hermes>,status→claim→status 闭环连贯，领取后状态翻转为 claimed=true,DESIGN_COVERED,测试负责人,,20261129050520
 v1.5规划(v1.3基线),场景-复合意图分层路由,D3-S5,无(不展开/代表执行),功能/配置,<代表: Hermes>,复合意图正确拆分并命中多个对应 service；分层推荐按预览/生产分流，不盲选单一服务,DESIGN_COVERED,测试负责人,,20261129050520
 v1.5规划(v1.3基线),场景-FunctionGraph定时任务,D3-S6,无(不展开/代表执行),功能/配置,<代表: Hermes>,函数创建成功+定时触发器绑定，返回可调用标识,DESIGN_COVERED,测试负责人,,20261129050520
