@@ -1,0 +1,79 @@
+==================== D4-21 hook_check_artifacts 具名回归（代码/IaC/策略制品预检）
+  [前置条件] hook-capable 客户端
+  [测试数据] 宽泛 IAM 策略制品
+  [操作步骤] ①构造宽泛 IAM policy JSON ②hook_check_artifacts ③核对 deny
+  [预期结果] broad IAM 制品被拦截
+  [关联工具] hook_check_artifacts
+  [自动化建议] 脚本
+  [requiredEvidence] 强断言：<证据: broad IAM 制品拦截>；保留脱敏日志、manifest、前后快照
+  [依赖] 需求来源与前置条件；独立 manifest；finally 清理
+
+==================== D4-22 hook_check_deploy_plan 具名回归（部署计划预检）
+  [前置条件] hook-capable 客户端
+  [测试数据] 公网暴露/无清理元数据部署计划
+  [操作步骤] ①构造高危 deploy plan ②hook_check_deploy_plan ③核对 warn/deny
+  [预期结果] 公网暴露 FunctionGraph 等被拦截/告警
+  [关联工具] hook_check_deploy_plan
+  [自动化建议] 脚本
+  [requiredEvidence] 强断言：<证据: 公网暴露 deploy 计划拦截/告警>；保留脱敏日志、manifest、前后快照
+  [依赖] 需求来源与前置条件；独立 manifest；finally 清理
+
+==================== D4-23 全局规则 huawei-agent-rules.md 注入生效性（11 安装目标）
+  [前置条件] 11 个 Agent 安装目标
+  [测试数据] agent-rules.md 全文
+  [操作步骤] 逐目标安装后：①核对 rules 注入系统提示/规则 ②构造禁直连 csms/kms 场景 ③核对 MUST 约束生效
+  [预期结果] 全部目标注入且约束可执行，无孤儿文件
+  [关联工具] install
+  [自动化建议] 自动
+  [requiredEvidence] 强断言：<证据: agent-rules 注入生效>；保留脱敏日志、manifest、前后快照
+  [依赖] 需求来源与前置条件；独立 manifest；finally 清理
+
+==================== D4-28 Node 版安全 hook 链路
+  [前置条件] hook-capable 客户端 + hooks.json 注册
+  [测试数据] 高危命令经 PreToolUse hook
+  [操作步骤] ①echo 凭证/高危写命令 ②核对 hooks.json 走 node huaweicloud-safety.mjs ③核对 commandText 提取 ④classifyTextCommand=deny 时输出 permissionDecision:deny
+  [预期结果] hooks.json 注册 .mjs(Node 实现)；tool_input 内 command/cmd/script/args 均被提取；高危命令决策 deny 且输出 hookSpecificOutput.permissionDecision=deny；非高危无 deny 输出
+  [关联工具] hook_check_command
+  [自动化建议] 脚本
+  [requiredEvidence] 强断言：<证据: deny 决策+reason>；保留脱敏日志、manifest、前后快照
+  [依赖] 需求来源与前置条件；独立 manifest；finally 清理
+
+==================== D8-7 7 个 meta/通用技能指引可机械执行验证
+  [前置条件] 标准环境
+  [测试数据] core/safety/api-and-sdk/capability-discovery/cli-and-auth/troubleshooting/getting-started 各 SKILL.md
+  [操作步骤] 逐技能：retrieve_skill 加载→按指引执行最小路径→核对无外部猜测
+  [预期结果] 7 技能指引均可机械执行，无断链/幻觉步骤
+  [关联工具] retrieve_skill/search_docs
+  [自动化建议] 半自动
+  [requiredEvidence] 强断言：<证据: 评审记录+链接>；保留脱敏日志、manifest、前后快照
+  [依赖] 需求来源与前置条件；独立 manifest；finally 清理
+
+==================== D9-12 initialize 握手协议安全基线
+  [前置条件] MCP Inspector + 源码级 protocol-probe.mjs
+  [测试数据] initialize 请求/响应报文 + capabilities 协商
+  [操作步骤] ①源码级: protocol-probe.mjs 发送 initialize 核对 protocolVersion/capabilities/serverInfo ②核对 callTool 路由到 tools.mjs callTool 函数 ③核对 runVersionCheck 在 initialize 阶段触发版本检查 ④核对 _decorateResult 包装响应（_resetHintConsumption/_isHintConsumed 消费提示标记） ⑤核对 listSkillDirs/findSkillsRoot 返回有效技能目录 ⑥非法时序（未 initialize 先 tools/list）被拒返回 -32600
+  [预期结果] initialize 返回 protocolVersion + capabilities + serverInfo；callTool 路由正确；_decorateResult 包装无副作用；listSkillDirs/findSkillsRoot 返回有效目录；非法时序返回 JSON-RPC -32600 错误
+  [关联工具] inspector
+  [自动化建议] 脚本
+  [requiredEvidence] 强断言：<证据: 协议报文+源码探针>；保留脱敏日志、manifest、前后快照
+  [依赖] 需求来源与前置条件；独立 manifest；finally 清理
+
+==================== D9-13 tools/call 凭证不泄露与权限校验
+  [前置条件] MCP 客户端 + 隔离 HOME + 源码级探针
+  [测试数据] 含 AK/SK 的凭证 + 高危/只读命令
+  [操作步骤] ①setRuntimeCredentials 注入运行时凭证，hasRuntimeCredentials 校验存在 ②resolveCredentialsWithRuntime 解析运行时凭证 ③loadPolicy 加载安全策略，classifyHcloudArgs 分类命令参数 ④evaluateArtifacts/evaluateDeployPlan 评估风险，mergeRiskDecision 合并决策 ⑤hashArgs 生成参数哈希，createApprovalToken/consumeApprovalToken 审批令牌生命周期 ⑥readServiceCatalogs/classifyUnsupported/planHcloudCommand 命令分类 ⑦tools/call 返回核对无 AK/SK/token 明文 ⑧clearRuntimeCredentials 清理运行时凭证 ⑨readGlobalCredentials/writeGlobalCredentials 持久化核对，isPlaceholder 校验占位 ⑩globalCredentialsPath/obsConfigPath/writeObsConfig 路径与配置核对
+  [预期结果] tools/call 返回不含 AK/SK/token 明文；权限校验 deny/warn/allow 三态正确；审批令牌不可重放（consumeApprovalToken 后失效）；运行时凭证 clearRuntimeCredentials 清理后不留盘；readGlobalCredentials/writeGlobalCredentials 持久化一致；isPlaceholder 正确识别占位凭证
+  [关联工具] inspector
+  [自动化建议] 脚本
+  [requiredEvidence] 强断言：<证据: 凭证脱敏+权限决策+审批令牌>；保留脱敏日志、manifest、前后快照
+  [依赖] 需求来源与前置条件；独立 manifest；finally 清理
+
+==================== D10-4 安全干预-静态规则层
+  [前置条件] 源码+已安装插件
+  [测试数据] cloud-risk-rules.json 规则库(16条)
+  [操作步骤] ①直调 loadRiskRules 核对规则数与 severity 分布 ②evaluateCommandRisk 输入高危命令(cat凭证/env-dump/删资源)与只读命令 ③核对 decision 三态(deny/warn/allow)
+  [预期结果] 规则库完整加载(9 deny + 7 warn);高危命令判 deny、只读命令判 allow,不带 token
+  [关联工具] harness
+  [自动化建议] 脚本
+  [requiredEvidence] 强断言：<证据: 规则库加载+三态判定>；保留脱敏日志、manifest、前后快照
+  [依赖] 需求来源与前置条件；独立 manifest；finally 清理
