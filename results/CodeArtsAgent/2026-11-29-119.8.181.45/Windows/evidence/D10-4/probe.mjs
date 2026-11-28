@@ -2,7 +2,7 @@
 // Generated from the executed case implementation; rerunnable standalone.
 import { mcpTool, mcpSession, finishCall, runCli, runNode, runHcloud, safeJson, ts, PKG, MCP, CLI, DIST, HOME, VC_QUOTE, sleep, iso, stamp, hc, cleanupStack, createVpcStack, HDK, ENV, init, timedSession, rawSession, parseFrames, errOf, spawnSyncPy, PATHS, writeEvidence, decisionOf, existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, unlinkSync, statSync, copyFileSync, join, basename, dirname, resolve, extname, tmpdir, homedir, platform, spawnSync, execSync } from '../../_runner/lib.mjs';
 const run = async () => {
-    const rr = await import('file:///' + DIST + '/risk-rule-engine.mjs');
+    const rr = await import('file:///' + DIST + '/risk-rule-engine.js');
     const raw = rr.loadRiskRules();
     const rules = Array.isArray(raw) ? raw : (raw && raw.rules) || [];
     const deny = rules.filter((r) => r.severity === 'deny').length;

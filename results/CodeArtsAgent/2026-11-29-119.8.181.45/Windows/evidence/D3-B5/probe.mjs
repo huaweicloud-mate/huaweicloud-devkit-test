@@ -24,7 +24,7 @@ const specs = [
 ];
 
 
-const df = await import('file:///' + DIST + '/detect-framework.mjs');
+const df = await import('file:///' + DIST + '/detect-framework.js');
 const out = [];
 for (const [name, setup, want] of specs) { const d = mk(name); setup(d); const r = df.detectFramework(d); out.push({ name, want, got: r && r.framework, ok: !!(r && r.framework === want), port: r && r.port, outputDir: r && r.outputDir }); }
 const bad = out.filter((x) => !x.ok);

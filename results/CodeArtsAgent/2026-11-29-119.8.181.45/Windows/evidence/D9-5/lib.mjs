@@ -7,7 +7,7 @@ export const MCP = PKG + '/plugins/huaweicloud-core/src/mcp-server.mjs';
 export const CLI = PKG + '/bin/setup.cjs';
 export const DIST = PKG + '/plugins/huaweicloud-core/src';
 export const HOME = 'C:/Users/Administrator';
-export const EVID = 'C:/Users/Administrator/devkit-test/testbot4-codearts1/huaweicloud-devkit-test/results/CodeArtsAgent/2026-11-24-119.8.181.45/Windows/evidence';
+export const EVID = 'C:/Users/Administrator/devkit-test/testbot4-codearts1/huaweicloud-devkit-test/results/CodeArtsAgent/2026-11-29-119.8.181.45/Windows/evidence';
 export const VC_QUOTE = '??????????? devkit ??????????? Huawei Cloud?';
 
 export function ts() {

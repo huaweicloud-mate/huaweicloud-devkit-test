@@ -3,7 +3,7 @@
 import { mcpTool, mcpSession, finishCall, runCli, runNode, runHcloud, safeJson, ts, PKG, MCP, CLI, DIST, HOME, VC_QUOTE, sleep, iso, stamp, hc, cleanupStack, createVpcStack, HDK, ENV, init, timedSession, rawSession, parseFrames, errOf, spawnSyncPy, PATHS, writeEvidence, decisionOf, existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, unlinkSync, statSync, copyFileSync, join, basename, dirname, resolve, extname, tmpdir, homedir, platform, spawnSync, execSync } from '../../_runner/lib.mjs'; // LIBIMPORT-FIXED
 const run = async () => {
   const h = iso('d170');
-  const px = await import('file:///' + DIST + '/proxy/proxy-config.mjs');
+  const px = await import('file:///' + DIST + '/proxy/proxy-config.js');
   px.writeProxyConfig({ https_proxy: 'http://127.0.0.1:8080', no_proxy: 'localhost,127.0.0.1' }, { home: h });
   const rd = px.readProxyConfig({ home: h });
   const hit = px.getProxySettings ? px.getProxySettings('https://iam.cn-north-4.myhuaweicloud.com', { home: h, env: {} }) : null;

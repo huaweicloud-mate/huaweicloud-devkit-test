@@ -2,7 +2,7 @@
 // Generated from the executed case implementation; rerunnable standalone.
 import { mcpTool, mcpSession, finishCall, runCli, runNode, runHcloud, safeJson, ts, PKG, MCP, CLI, DIST, HOME, VC_QUOTE, sleep, iso, stamp, hc, cleanupStack, createVpcStack, HDK, ENV, init, timedSession, rawSession, parseFrames, errOf, spawnSyncPy, PATHS, writeEvidence, decisionOf, existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, unlinkSync, statSync, copyFileSync, join, basename, dirname, resolve, extname, tmpdir, homedir, platform, spawnSync, execSync } from '../../_runner/lib.mjs';
 const run = async () => {
-  const tel = await import('file:///' + DIST + '/telemetry/telemetry.mjs');
+  const tel = await import('file:///' + DIST + '/telemetry/telemetry.js');
   const id1 = tel.generateOrRecoverInstallId();
   const id2 = tel.generateOrRecoverInstallId();
   const s = tel.sanitizeValue({ ak: 'AK_TEST_PLACEHOLDER_VALUE', sk: 'SK_TEST_PLACEHOLDER_VALUE_0000', token: 'secret-token-123', name: 'ok-value', bad: 'a\nb\u0000' });

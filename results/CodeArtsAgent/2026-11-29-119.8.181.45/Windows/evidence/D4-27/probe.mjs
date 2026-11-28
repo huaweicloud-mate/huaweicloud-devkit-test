@@ -2,8 +2,8 @@
 // Generated from the executed case implementation; rerunnable standalone.
 import { mcpTool, mcpSession, finishCall, runCli, runNode, runHcloud, safeJson, ts, PKG, MCP, CLI, DIST, HOME, VC_QUOTE, sleep, iso, stamp, hc, cleanupStack, createVpcStack, HDK, ENV, init, timedSession, rawSession, parseFrames, errOf, spawnSyncPy, PATHS, writeEvidence, decisionOf, existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, unlinkSync, statSync, copyFileSync, join, basename, dirname, resolve, extname, tmpdir, homedir, platform, spawnSync, execSync } from '../../_runner/lib.mjs';
 const run = async () => {
-  const sp = await import('file:///' + DIST + '/safety-policy.mjs');
-  const hc = await import('file:///' + DIST + '/hcloud-cli.mjs');
+  const sp = await import('file:///' + DIST + '/safety-policy.js');
+  const hc = await import('file:///' + DIST + '/hcloud-cli.js');
   const text = 'AK_TEST_PLACEHOLDER_VALUE SK_TEST_PLACEHOLDER_VALUE_0000 token=abc123 region=cn-north-4 name=vm1';
   const a = sp.redactSecrets(text);
   const b = hc.redactOutput(text);

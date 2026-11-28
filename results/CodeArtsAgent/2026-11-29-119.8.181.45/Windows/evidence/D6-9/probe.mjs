@@ -2,9 +2,9 @@
 // Generated from the executed case implementation; rerunnable standalone.
 import { mcpTool, mcpSession, finishCall, runCli, runNode, runHcloud, safeJson, ts, PKG, MCP, CLI, DIST, HOME, VC_QUOTE, sleep, iso, stamp, hc, cleanupStack, createVpcStack, HDK, ENV, init, timedSession, rawSession, parseFrames, errOf, spawnSyncPy, PATHS, writeEvidence, decisionOf, existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, unlinkSync, statSync, copyFileSync, join, basename, dirname, resolve, extname, tmpdir, homedir, platform, spawnSync, execSync } from '../../_runner/lib.mjs';
 const run = async () => {
-  const uc = await import('file:///' + DIST + '/update-check.mjs');
-  const ic = await import('file:///' + DIST + '/icon-library.mjs');
-  const sm = await import('file:///' + DIST + '/search-market.mjs');
+  const uc = await import('file:///' + DIST + '/update-check.js');
+  const ic = await import('file:///' + DIST + '/icon-library.js');
+  const sm = await import('file:///' + DIST + '/search-market.js');
   const a1 = uc.invalidateUpdateCache(); const a2 = uc.invalidateUpdateCache();
   const b1 = ic.clearIconCache(); const b2 = ic.clearIconCache();
   const c1 = sm.clearMarketCache(); const c2 = sm.clearMarketCache();

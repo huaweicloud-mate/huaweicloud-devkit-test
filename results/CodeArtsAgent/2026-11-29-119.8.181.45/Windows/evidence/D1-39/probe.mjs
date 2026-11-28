@@ -3,7 +3,7 @@
 import { mcpTool, mcpSession, finishCall, runCli, runNode, runHcloud, safeJson, ts, PKG, MCP, CLI, DIST, HOME, VC_QUOTE, sleep, iso, stamp, hc, cleanupStack, createVpcStack, HDK, ENV, init, timedSession, rawSession, parseFrames, errOf, spawnSyncPy, PATHS, writeEvidence, decisionOf, existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, unlinkSync, statSync, copyFileSync, join, basename, dirname, resolve, extname, tmpdir, homedir, platform, spawnSync, execSync } from '../../_runner/lib.mjs'; // LIBIMPORT-FIXED
 const run = async () => {
     const fs = await import('node:fs');
-    const ur = await import('file:///' + DIST + '/update-check.mjs');
+    const ur = await import('file:///' + DIST + '/update-check.js');
     const syncRes = ur.queryDistTagsSync();
     const fetchRes = await ur.queryDistTagsFetch();
     const syncOk = !!(syncRes && (syncRes.latest || syncRes.next));

@@ -6,7 +6,7 @@ const run = async () => {
     const fs = await import('node:fs');
     const tmp = join(os.tmpdir(), 'hdk-iso-d913-' + Date.now());
     fs.mkdirSync(tmp, { recursive: true });
-    const cred = await import('file:///' + DIST + '/auth/credentials.mjs');
+    const cred = await import('file:///' + DIST + '/auth/credentials.js');
     cred.setRuntimeCredentials({ ak: 'AKID_D913_1234567890', sk: 'SK_D913_SECRET_abcdefghij', region: 'cn-north-4' });
     const has = cred.hasRuntimeCredentials();
     const resolved = cred.resolveCredentialsWithRuntime ? !!cred.resolveCredentialsWithRuntime() : null;
