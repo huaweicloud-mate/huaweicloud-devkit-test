@@ -5,7 +5,7 @@ import { join } from 'node:path';
 export const PKG = 'C:/Users/Administrator/.workbuddy/binaries/node/versions/22.22.2-3/node_modules/huaweicloud-devkit';
 export const MCP = PKG + '/plugins/huaweicloud-core/src/mcp-server.mjs';
 export const CLI = PKG + '/bin/setup.cjs';
-export const DIST = PKG + '/plugins/huaweicloud-core/src';
+export const DIST = PKG + '/plugins/huaweicloud-core/dist';
 export const HOME = 'C:/Users/Administrator';
 export const EVID = 'C:/Users/Administrator/devkit-test/testbot4-codearts1/huaweicloud-devkit-test/results/CodeArtsAgent/2026-11-29-119.8.181.45/Windows/evidence';
 export const VC_QUOTE = '??????????? devkit ??????????? Huawei Cloud?';
