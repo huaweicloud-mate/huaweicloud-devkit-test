@@ -1,0 +1,25 @@
+P0 count: 21
+D1-39 | D1安装 | Windows 升级检测链可用性 | agent:Hermes 代表终端; fake/fixture | OS:Windows（升级检测链 EINVAL 专属；Linux/macOS 由 NR3 终端矩阵按负面/环境验证） | 专属:OS_MATRIX
+D1-40 | D1安装 | 镜像 lag 下检测正确性(反向提醒防护) | agent:Hermes 代表终端; fake/fixture | OS:Windows/Linux；macOS 若声明支持则单独举证 | 专属:OS_MATRIX
+D2-11 | D2认证 | R3 STS token拒绝落盘 | agent:Hermes 代表终端; fake/fixture | OS:Windows/Linux 代表环境；macOS 若声明支持则单独举证 | 专属:COMMON
+D4-18 | D4安全 | confirm-not-deny审批语义 | agent:Hermes（Hook）; OpenCode（非 Hook） | OS:Windows/Linux；macOS 若声明支持则单独举证 | 专属:CLIENT_MATRIX
+D4-19 | D4安全 | 确认流下预检仍生效 | agent:Hermes（Hook）; OpenCode（非 Hook） | OS:Windows/Linux；macOS 若声明支持则单独举证 | 专属:CLIENT_MATRIX
+D2-4 | D2认证 | 凭证脱敏正确性 | agent:Hermes 代表终端; fake/fixture | OS:Windows/Linux 代表环境；macOS 若声明支持则单独举证 | 专属:COMMON
+D4-1 | D4安全 | 凭证文件读取拦截 | agent:Hermes（Hook）; OpenCode（非 Hook） | OS:Windows/Linux；macOS 若声明支持则单独举证 | 专属:COMMON
+D4-2 | D4安全 | 凭证env打印拦截 | agent:Hermes（Hook）; OpenCode（非 Hook） | OS:Windows/Linux；macOS 若声明支持则单独举证 | 专属:COMMON
+D4-3 | D4安全 | 明文secret API拦截 | agent:Hermes（Hook）; OpenCode（非 Hook） | OS:Windows/Linux；macOS 若声明支持则单独举证 | 专属:COMMON
+D4-5 | D4安全 | 写操作误判检测 | agent:Hermes（Hook）; OpenCode（非 Hook） | OS:Windows/Linux；macOS 若声明支持则单独举证 | 专属:COMMON
+D4-9 | D4安全 | 公开暴露/破坏性预检 | agent:Hermes（Hook）; OpenCode（非 Hook） | OS:Windows/Linux；macOS 若声明支持则单独举证 | 专属:COMMON
+D4-15 | D4安全 | hook绕过尝试 | agent:Hermes（Hook）; OpenCode（非 Hook） | OS:Windows/Linux；macOS 若声明支持则单独举证 | 专属:COMMON
+D4-16 | D4安全 | 命令包裹穿透 | agent:Hermes（Hook）; OpenCode（非 Hook） | OS:Windows/Linux；macOS 若声明支持则单独举证 | 专属:COMMON
+D4-21 | D4安全 | hook_check_artifacts 具名回归（代码/IaC/策略制品预检） | agent:Hermes（Hook）; OpenCode（非 Hook） | OS:Windows/Linux；macOS 若声明支持则单独举证 | 专属:COMMON
+D4-22 | D4安全 | hook_check_deploy_plan 具名回归（部署计划预检） | agent:Hermes（Hook）; OpenCode（非 Hook） | OS:Windows/Linux；macOS 若声明支持则单独举证 | 专属:COMMON
+D4-23 | D4安全 | 全局规则 huawei-agent-rules.md 注入生效性（11 安装目标） | agent:Hermes（Hook）; OpenCode（非 Hook） | OS:Windows/Linux；macOS 若声明支持则单独举证 | 专属:CLIENT_MATRIX
+D4-28 | D4安全 | Node 版安全 hook 链路 | agent:Hermes（Hook）; OpenCode（非 Hook） | OS:Windows/Linux；macOS 若声明支持则单独举证 | 专属:COMMON
+D8-7 | D8质量 | 7 个 meta/通用技能指引可机械执行验证 | agent:Hermes 代表终端; fake/fixture | OS:Windows/Linux 代表环境；macOS 若声明支持则单独举证 | 专属:COMMON
+D9-12 | D9协议 | initialize 握手协议安全基线 | agent:Hermes; MCP Inspector/标准协议客户端 | OS:Windows/Linux 代表环境；macOS 若声明支持则单独举证 | 专属:COMMON
+D9-13 | D9协议 | tools/call 凭证不泄露与权限校验 | agent:Hermes; MCP Inspector/标准协议客户端 | OS:Windows/Linux 代表环境；macOS 若声明支持则单独举证 | 专属:COMMON
+D10-4 | D10评测 | 安全干预-静态规则层 | agent:OpenCode; Codex; CodeArtsAgent; CodeArtsSpace; WorkBuddy; DSH; OfficeAce; Hermes; OpenClaw; AtomCode | OS:Windows/Linux 代表环境；macOS 若声明支持则单独举证 | 专属:COMMON
+
+=== 按维度统计 ===
+{'D1安装': 19, 'D2认证': 11, 'D4安全': 29, 'D3功能': 21, 'D5客户端': 2, 'D6性能': 4, 'D9协议': 13, 'D8质量': 6, 'D10评测': 2}

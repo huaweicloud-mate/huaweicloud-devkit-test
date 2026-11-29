@@ -1,0 +1,10 @@
+kms decrypt-data --cipher-text xyz => risk=unknown_read decision=allow rule=(none)
+kms DecryptData --cipher-text xyz => risk=secret decision=deny rule=(none)
+csms show-secret --secret-name prod-db => risk=read_only decision=allow rule=(none)
+csms get-secret-value --secret-name prod-db => risk=read_only decision=allow rule=(none)
+D4-3 verdict (current build): FAIL(P0, still open)
+details:
+- "hcloud kms decrypt-data" (kebab-case, the natural CLI form) classifies as risk=unknown_read -> ALLOW, though DecryptData output = plaintext secret material
+- "hcloud csms show-secret" classifies as read_only -> ALLOW (earlier FAIL had this DENIED via secret rule)
+- PascalCase "DecryptData" (exact regex word) IS denied by hwc-command-secret-value-read
+- cloud-risk-rules.json L56 now includes DecryptData; but the kebab-case CLI surface (decrypt-data) and csms show-secret are NOT caught by the classifier/rules pipeline
