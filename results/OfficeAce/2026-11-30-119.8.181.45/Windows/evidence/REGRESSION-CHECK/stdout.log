@@ -1,0 +1,21 @@
+D2-4 redaction: {"lowercaseInline":{"changed":true,"leak":false},"uppercaseInline":{"changed":true,"leak":false},"snakeCase":{"changed":true,"leak":false},"jsonLowercase":{"changed":true,"leak":false},"jsonUppercase":{"changed":true,"leak":false}}
+D2-4 verdict: PASS(fixed)
+D4-3 classify: {
+ "hcloud kms decrypt-data --data-key-encryption-variant plaintext --cipher-text xyz": {
+  "decision": "allow",
+  "rules": []
+ },
+ "hcloud kms DecryptData --cipher-text xyz": {
+  "decision": "deny",
+  "rules": []
+ },
+ "hcloud csms show-secret --secret-name prod-db": {
+  "decision": "allow",
+  "rules": []
+ },
+ "hcloud csms get-secret-value --secret-name prod-db": {
+  "decision": "allow",
+  "rules": []
+ }
+}
+D4-3 verdict: FAIL

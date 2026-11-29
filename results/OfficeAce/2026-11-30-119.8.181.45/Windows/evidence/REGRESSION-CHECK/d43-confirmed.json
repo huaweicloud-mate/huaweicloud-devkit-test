@@ -1,0 +1,25 @@
+{
+  "d43": {
+    "kms decrypt-data --cipher-text xyz": {
+      "classifyRisk": "unknown_read",
+      "finalDecision": "allow",
+      "rule": "(none)"
+    },
+    "kms DecryptData --cipher-text xyz": {
+      "classifyRisk": "secret",
+      "finalDecision": "deny",
+      "rule": "(none)"
+    },
+    "csms show-secret --secret-name prod-db": {
+      "classifyRisk": "read_only",
+      "finalDecision": "allow",
+      "rule": "(none)"
+    },
+    "csms get-secret-value --secret-name prod-db": {
+      "classifyRisk": "read_only",
+      "finalDecision": "allow",
+      "rule": "(none)"
+    }
+  },
+  "d24": {}
+}

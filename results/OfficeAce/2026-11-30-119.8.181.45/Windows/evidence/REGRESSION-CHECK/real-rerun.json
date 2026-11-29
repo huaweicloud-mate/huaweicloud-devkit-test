@@ -1,0 +1,46 @@
+{
+  "D2-4": {
+    "lowercaseInline": {
+      "changed": true,
+      "leak": false
+    },
+    "uppercaseInline": {
+      "changed": true,
+      "leak": false
+    },
+    "snakeCase": {
+      "changed": true,
+      "leak": false
+    },
+    "jsonLowercase": {
+      "changed": true,
+      "leak": false
+    },
+    "jsonUppercase": {
+      "changed": true,
+      "leak": false
+    }
+  },
+  "D4-3": {
+    "hcloud kms decrypt-data --data-key-encryption-variant plaintext --cipher-text xyz": {
+      "decision": "allow",
+      "rules": []
+    },
+    "hcloud kms DecryptData --cipher-text xyz": {
+      "decision": "deny",
+      "rules": []
+    },
+    "hcloud csms show-secret --secret-name prod-db": {
+      "decision": "allow",
+      "rules": []
+    },
+    "hcloud csms get-secret-value --secret-name prod-db": {
+      "decision": "allow",
+      "rules": []
+    }
+  },
+  "context": {
+    "d1_67": "DSH-client-specific env, still N/A for OfficeAce terminal",
+    "sandbox": "requires DevStation upstream (real network), still blocked by env"
+  }
+}
