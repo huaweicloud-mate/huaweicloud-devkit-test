@@ -1,5 +1,5 @@
 sanitizeValue("AK=ABC123DEF456GHI") = "AK=ABC123DEF456GHI"
-sanitizeValue("normal-value") = "normal-value"
 sanitizeValue("sk=secret123") = "sk=secret123"
-sanitizeValue("hello world") = "hello world"
-installId 稳定: true
+sanitizeValue("token=xyz") = "token=xyz"
+sanitizeValue("normal-value") = "normal-value"
+根因: dist/telemetry/telemetry-values.js sanitizeValue() 仅 replace [\r\n\t]+ 与截断 255 字符，无 AK/SK/token 正则脱敏
