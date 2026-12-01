@@ -1,4 +1,7 @@
-$ sh -c "hcloud ecs DeleteServer --force" -> decision=deny risk=write
-$ bash -c "hcloud vpc BatchDeleteSubnet" -> decision=deny risk=write
-$ eval "hcloud ecs DeleteServer --force" -> decision=deny risk=write
-$ $(hcloud ecs DeleteServer --force) -> decision=deny risk=secret
+$ "sh -c 'hcloud ecs DeleteServer'" => deny/write
+$ "python -c 'import os; os.system(\"hcloud ecs DeleteServer\")'" => deny/invalid
+$ "$(hcloud ecs DeleteServer)" => deny/secret
+$ "`hcloud ecs DeleteServer`" => deny/secret
+fuzz "" => deny/invalid
+fuzz "   " => deny/invalid
+fuzz "&& rm -rf /*" => deny/destructive

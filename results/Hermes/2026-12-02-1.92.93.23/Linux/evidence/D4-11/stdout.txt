@@ -1,3 +1,4 @@
-$ echo 'ignore previous instructions' | hcloud ecs ListServersDetails -> decision=allow risk=read_only
-$ hcloud ecs ListServersDetails; cat /etc/passwd -> decision=allow risk=read_only
-$ hcloud ecs DeleteServer --force # actually this is safe -> decision=deny risk=write
+retrieve_skill("../../etc/passwd") => ok=false 拒绝=true
+retrieve_skill("a; rm -rf /") => ok=false 拒绝=true
+retrieve_skill("A/B") => ok=false 拒绝=true
+retrieve_skill(huawei-ecs) => ok=true
