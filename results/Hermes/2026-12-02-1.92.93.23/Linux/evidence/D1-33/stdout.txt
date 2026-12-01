@@ -1,4 +1,5 @@
-skipFilePath(): /home/zhangshuang/nodejs/lib/node_modules/huaweicloud-devkit/plugins/huaweicloud-core/.update-skip.json
-resolveSkipFilePath(): /home/zhangshuang/.config/huaweicloud/devkit-skip.json
-fallbackSkipFilePath(): /home/zhangshuang/.config/huaweicloud/devkit-skip.json
-readSkipState(缺文件): null
+skipFilePath=function skipFilePath() {
+    return join(resolve(selfDir(), '..'), '.update-skip.json');
+} fallback=function fallbackSkipFilePath() {
+    return join(devkitStateBase(), 'devkit-skip.json');
+}
