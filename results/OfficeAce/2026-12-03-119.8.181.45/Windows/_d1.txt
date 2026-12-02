@@ -1,0 +1,60 @@
+=== D1-3 [P1] D1安装 doctor健康自检
+  前置: 已安装环境(含部分组件异常环境)
+  步骤: ①干净环境跑doctor ②人为制造组件缺失(如删MCP Python SDK)跑doctor
+  预期: 检测项准确，失败场景如实报告且给出修复指引
+  证据: 强断言：<证据: doctor 检测项准确+失败场景报告>；保留脱敏日志、manifest、前后快照
+  工具: doctor
+=== D1-4 [P2] D1安装 status/update幂等
+  前置: 已安装+存在用户自定义config
+  步骤: ①status核对输出 ②update ③核对用户config未被触碰 ④重复update幂等
+  预期: 增量刷新，不碰用户config
+  证据: 强断言：<证据: 增量刷新不碰 config+重复 update 幂等>；保留脱敏日志、manifest、前后快照
+  工具: status/update
+=== D1-26 [P1] D1安装 升级提醒工具注册与协议暴露
+  前置: dev/1.1.2 代码
+  步骤: ①spawn mcp-server.mjs ②initialize ③tools/list ④检查 huaweicloud_check_update / huaweicloud_upgrade
+  预期: 两工具均注册且 schema 含 description/inputSchema
+  证据: 强断言：<证据: tools/list 两工具注册+schema>；保留脱敏日志、manifest、前后快照
+  工具: check_update/upgrade
+=== D1-27 [P1] D1安装 检测语义-已是最新
+  前置: current == latest
+  步骤: ①直调 judgeUpdate(current, distTags, null) ②检查 result
+  预期: result=up_to_date, updateAvailable=false
+  证据: 强断言：<证据: result=up_to_date/updateAvailable=false>；保留脱敏日志、manifest、前后快照
+  工具: check_update
+=== D1-28 [P1] D1安装 检测语义-有新版本
+  前置: current < latest
+  步骤: ①直调 judgeUpdate ②检查 result/targetVersion
+  预期: result=update_available, updateAvailable=true, targetVersion=1.1.2
+  证据: 强断言：<证据: update_available+targetVersion=1.1.2>；保留脱敏日志、manifest、前后快照
+  工具: check_update
+=== D1-30 [P2] D1安装 semver 比对正确性
+  前置: 无
+  步骤: ①直调 semverCompare 多组输入 ②核对大小关系
+  预期: 1.1.2>1.1.1、1.1.0 > 1.1.0-next.9、相等=0、无效串按字典序
+  证据: 强断言：<证据: semverCompare 多组大小关系>；保留脱敏日志、manifest、前后快照
+  工具: check_update
+=== D1-31 [P1] D1安装 dismiss 冷却期
+  前置: 已有旧版本提醒
+  步骤: ①check_update(dismiss:true, dismissVersion) ②写 skip 文件 ③冷却期内再查
+  预期: 冷却期内 result=dismissed, dismissed=true, 3 天后 expireAt 过期重新提醒
+  证据: 强断言：<证据: 冷却期 result=dismissed+3 天 expireAt>；保留脱敏日志、manifest、前后快照
+  工具: check_update
+=== D1-33 [P2] D1安装 skip 文件持久化与多路径
+  前置: 可注入路径
+  步骤: ①writeSkipState 正常写 ②resolveSkipFilePath 插件目录/回退路径 ③检查结构与原子性
+  预期: 文件{ dismissedVersion/dismissedAt/expireAt }, 插件目录无副本时回退共享路径
+  证据: 强断言：<证据: skip 文件字段+回退路径+原子写>；保留脱敏日志、manifest、前后快照
+  工具: check_update
+=== D1-39 [P0] D1安装 Windows 升级检测链可用性
+  前置: Windows 10 + 1.1.2
+  步骤: ①本机直调 queryDistTagsSync/queryDistTags ②观察 EINVAL/结果 ③对照加 shell:true 版本
+  预期: Windows 下检测链真实可用，不得 EINVAL 静默失败
+  证据: 强断言：<证据: Windows 检测链无 EINVAL 静默失败>；保留脱敏日志、manifest、前后快照
+  工具: check_update
+=== D1-40 [P0] D1安装 镜像 lag 下检测正确性(反向提醒防护)
+  前置: 默认 registry=镜像且滞后
+  步骤: ①设置 npm_config_registry=镜像 ②queryDistTags ③判定结果与官方源对照
+  预期: 不得提示版本倒退(远端<=本地不提示); 建议固定官方源/校验
+  证据: 强断言：<证据: 镜像 lag 不提示版本倒退>；保留脱敏日志、manifest、前后快照
+  工具: check_update

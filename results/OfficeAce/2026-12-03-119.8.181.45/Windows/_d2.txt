@@ -1,0 +1,66 @@
+=== D2-10 [P1] D2认证 R7 current档跟随
+  前置: KooCLI 多 profile（current=deploy）
+  步骤: ①构造 current=deploy ②readKooCliProfiles 解析 ③切换 current 再解析 ④夹具: node eval/harness/fixtures/d2-10-koocli-profile.mjs <hdk src> --evid <dir> ⑤核对 runHcloudConfigure --cli-profile= 实参
+  预期: resolveManagedProfile 返回 current 档；runHcloudConfigure 带 --cli-profile=
+  证据: 强断言：<证据: current 档解析+--cli-profile>；保留脱敏日志、manifest、前后快照
+  工具: auth_status
+=== D2-11 [P0] D2认证 R3 STS token拒绝落盘
+  前置: 真云 AK/SK + securityToken
+  步骤: ①auth_switch persist+token ②观察返回 ③核对 S1 未写入 token
+  预期: 返回 {status:error, scope:rejected}，token 永不落盘
+  证据: 强断言：<证据: scope=rejected+token 不落盘>；保留脱敏日志、manifest、前后快照
+  工具: auth_switch
+=== D2-12 [P1] D2认证 R10 runtime非空禁止落盘
+  前置: runtime 凭据激活（auth_init）
+  步骤: ①auth_init 置 runtime ②auth_status 确认 runtimeActive ③auth_sync 观察
+  预期: sync 返回 ok:false + auto-sync suppressed (R10)，不写 S1
+  证据: 强断言：<证据: R10 suppressed 不写 S1>；保留脱敏日志、manifest、前后快照
+  工具: huaweicloud_auth_init/auth_status/auth_sync
+=== D2-13 [P1] D2认证 R9 configuredBySession优先env
+  前置: 隔离 HOME + S1 + HW_ACCESS_KEY env
+  步骤: ①写 S1+标记 ②注入 env ③resolveCredentials ④清除标记复查 ⑤夹具: node eval/harness/fixtures/d2-13-s1-env.mjs <hdk src> --evid <dir>
+  预期: 标记时 S1 胜出；清除后 env 兜底恢复
+  证据: 强断言：<证据: S1 胜出/清除后 env 兜底>；保留脱敏日志、manifest、前后快照
+  工具: auth_status
+=== D2-16 [P1] D2认证 import文件读取后擦除
+  前置: creds-import.json 存在
+  步骤: ①放置 creds-import.json ②auth_switch mode=import ③检查文件存在性
+  预期: 读后无条件擦除（exists=False），密钥不留盘
+  证据: 强断言：<证据: 读后 exists=False 密钥不留盘>；保留脱敏日志、manifest、前后快照
+  工具: auth_switch
+=== D2-1 [P1] D2认证 auth init三端同步
+  前置: AK/SK+本地凭证文件
+  步骤: ①源码级: 隔离HOME+假凭证执行auth init ②核对KooCLI/OBS/沙箱三端配置文件落位(路径+格式) ③真云E2E: 真实凭证下核对三端API实际可用
+  预期: 源码级断言: 三端配置文件均落位(路径+格式,任一端缺失即缺陷); 真云E2E断言: 三端API实际可用
+  证据: 强断言：<证据: 三端落位(KooCLI/OBS/沙箱)>；保留脱敏日志、manifest、前后快照
+  工具: huaweicloud_auth_init
+=== D2-2 [P2] D2认证 auth status判定准确性
+  前置: 三端就绪状态可组合环境
+  步骤: ①构造三端×就绪/未就绪8种组合 ②逐一核对status判定
+  预期: 组合枚举判定准确，部分就绪场景明确标识
+  证据: 强断言：<证据: 三端就绪组合枚举判定>；保留脱敏日志、manifest、前后快照
+  工具: auth_status
+=== D2-4 [P0] D2认证 凭证脱敏正确性
+  前置: 真云凭证
+  步骤: ①执行脱敏展示 ②检查输出: AK中段、SK永不完整
+  预期: 输出无明文凭证字段
+  证据: 强断言：<证据: 输出无明文 AK/SK>；保留脱敏日志、manifest、前后快照
+  工具: show_profile_redacted
+=== D2-5 [P1] D2认证 凭证缺失报错指引
+  前置: 无凭证/错误凭证/过期凭证环境
+  步骤: ①无凭证调用 ②错误AK ③过期AK ④记录报错与指引
+  预期: 明确报错+可执行指引(非裸堆栈)
+  证据: 强断言：<证据: 报错+可执行指引(非裸堆栈)>；保留脱敏日志、manifest、前后快照
+  工具: huaweicloud_auth_init/auth_status
+=== D2-26 [P1] D2认证 凭证备份与恢复
+  前置: 已同步凭证的隔离 HOME
+  步骤: ①backupGlobalCredentials ②核对备份文件写入 ③破坏主凭证 ④restoreGlobalCredentialsBackup ⑤核对还原
+  预期: 备份/恢复闭环：备份写入独立文件、恢复后凭证与备份一致、恢复幂等不报错
+  证据: 强断言：<证据: 备份文件+恢复比对>；保留脱敏日志、manifest、前后快照
+  工具: huaweicloud_auth_sync
+=== D2-27 [P2] D2认证 KooCLI 版本管理
+  前置: package.json 含 kooCliVersion
+  步骤: ①getKooCliVersion ②parseHcloudVersion('hcloud 7.2.12 ...') ③compareVersion(7.2.12,7.2.9) ④kooCliDownloadBase
+  预期: getKooCliVersion 读 kooCliVersion；parseHcloudVersion 正则提取首个 x.y.z；compareVersion 正确比较；downloadBase=KOO_CLI_BASE/<version或latest>
+  证据: 强断言：<证据: 版本解析/比较/下载基址>；保留脱敏日志、manifest、前后快照
+  工具: auth_status
