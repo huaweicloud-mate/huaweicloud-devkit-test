@@ -1,0 +1,5 @@
+sanitizeValue("AK=ABC123DEF456GHI") = "AK=ABC123DEF456GHI"
+sanitizeValue("sk=secret123") = "sk=secret123"
+sanitizeValue("token=xyz123") = "token=xyz123"
+installId stable=true
+根因: telemetry sanitizeValue 无 AK/SK/token 正则脱敏
