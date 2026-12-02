@@ -1,26 +1,23 @@
 最小 flavor=kc1.small.1 (vcpus=1 ram=1024)
 镜像=467d75ba-7213-4e5c-b943-35e72e1aae7d Huawei Cloud EulerOS 3.0
-CreateVpc exit=0 {
-  "vpc": {
-    "id": "2123b2ba-d712-4bb9-a322-48469a7a6ed5",
-    "name": "devkit-e2e-vpc",
-    "description": "",
-    "cidr": "192.168.0.0/16",
-    "status": 
-VPC=2123b2ba-d712-4bb9-a322-48469a7a6ed5
-CreateSubnet exit=0 {
-  "subnet": {
-    "id": "26a7c57a-98dc-47f8-b120-97351ef4aee1",
-    "name": "devkit-e2e-subnet",
-    "description": "",
-    "cidr": "192.168.1.0/24",
-    "dns
-子网=26a7c57a-98dc-47f8-b120-97351ef4aee1
-安全组=undefined
-前置缺失 flavor=true image=true vpc=true subnet=true sg=false
-删子网 exit=0 [USE_ERROR]The following parameters are required: vpc_id
+CreateVpc exit=0 id=958d51da-9df2-4d2d-b999-0e1bc3ffed40
+VPC=958d51da-9df2-4d2d-b999-0e1bc3ffed40
+CreateSubnet exit=0 id=286f4f47-911e-48df-9f95-928070e14412
+子网=286f4f47-911e-48df-9f95-928070e14412
+安全组=65e7b567-cf0e-4148-82fc-5f7b1a4f2252
+Create exit=0 [USE_ERROR]Invalid parameter: server.subnet_id
 
-Run `hcloud VPC DeleteSubnet --help` for d
+Run `hcloud ECS CreatePostPaidServers --help` for details about this API.
+
+CREATE_FAIL: [USE_ERROR]Invalid parameter: server.subnet_id
+
+Run `hcloud ECS CreatePostPaidServers --help` for details about this API.
+
+删子网 exit=0 {
+  "code": "VPC.0207",
+  "message": "Subnet does not belong to the VPC."
+}
+Failed to get terminal w
 删VPC exit=0 {
-  "code": "VPC.0105",
-  "message": "{\"NeutronError\":{\"message\":\"Router 2123b2ba-d712-4bb9-a32
+  "code": "VPC.0104",
+  "message": "{\"NeutronError\":{\"message\":\"Router contains subnets, plea
