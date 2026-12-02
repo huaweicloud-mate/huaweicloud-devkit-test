@@ -1,10 +1,15 @@
-import csv, io, os
-base = os.path.dirname(os.path.abspath(__file__))
-exp = os.path.join(base, '用例矩阵-展开级.csv')
-rows = list(csv.DictReader(io.open(exp, encoding='utf-8-sig')))
-rows.sort(key=lambda r: r['优先级'])
-out = []
-for i, r in enumerate(rows):
-    out.append(f"{i+1}. [{r['优先级']}] {r['ID']} | src={r.get('源用例','')} | {r['执行要点'][:90]} | tool={r.get('terminal','')}|{r.get('mcpTransport','')}")
-io.open(os.path.join(base, '_exp_list.txt'), 'w', encoding='utf-8').write('\n'.join(out))
-print('exp rows:', len(rows))
+# -*- coding: utf-8 -*-
+import csv, io
+base = r"C:\Users\Administrator\devkit-test\OfficeAce\huaweicloud-devkit-test\results\OfficeAce\2026-12-02-119.8.181.45\Windows"
+d = list(csv.reader(io.open(base + r"\用例矩阵-展开级.csv", encoding="utf-8-sig")))
+hdr = d[0]
+idx = {h: i for i, h in enumerate(hdr)}
+import collections
+cnt = collections.Counter()
+for r in d[1:]:
+    src = r[idx["源用例"]]
+    pr = r[idx["优先级"]]
+    cnt[(src, pr)] += 1
+    if pr == "P0":
+        print(r[idx["ID"]], "|", src, "|", r[idx["枚举对象"]][:50], "|", r[idx["执行要点"]][:80])
+print(cnt)
