@@ -1,6 +1,8 @@
 // Real probe for D3-S7: 场景-跨服务(Web+RDS)并归零
 // Generated from the executed case implementation; rerunnable standalone.
 import { mcpTool, mcpSession, finishCall, runCli, runNode, runHcloud, safeJson, ts, PKG, MCP, CLI, DIST, HOME, VC_QUOTE, sleep, iso, stamp, hc, cleanupStack, createVpcStack, HDK, ENV, init, timedSession, rawSession, parseFrames, errOf, spawnSyncPy, PATHS, writeEvidence, decisionOf, existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, unlinkSync, statSync, copyFileSync, join, basename, dirname, resolve, extname, tmpdir, homedir, platform, spawnSync, execSync } from '../../_runner/lib.mjs';
+import { tmpdir as __tmp } from 'node:os';
+const HERE = __tmp();
 const run = async () => {
   const nm = 'tctest-codearts1-s7' + stamp;
   const v = hc(['VPC', 'CreateVpc', '--vpc.name=' + nm, '--vpc.cidr=10.86.0.0/16']);
