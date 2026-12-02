@@ -180,7 +180,7 @@ export const iso = (tag) => { const t = __j(__tmp(), 'hdk-iso-' + tag + '-' + Da
 export const stamp = ts().slice(2, 14);
 const __admin = JSON.parse(__rfs(__hd() + '/.config/huaweicloud/credentials.json', 'utf8'));
 export const hc = (args, timeout = 300000) => {
-  const r = __ss('hcloud', [...args, '--cli-region=cn-north-4', '--cli-access-key=' + __admin.ak, '--cli-secret-key=' + __admin.sk], { encoding: 'utf8', timeout, windowsHide: true });
+  const r = __ss('hcloud', [...args, '--cli-region=cn-north-4'], { encoding: 'utf8', timeout, windowsHide: true });
   let parsed = null; const s = r.stdout || ''; const i = s.search(/[{\[]/);
   try { parsed = JSON.parse(i >= 0 ? s.slice(i) : s); } catch { }
   return { rc: r.status, out: s.slice(0, 3000), err: (r.stderr || '').slice(0, 800), parsed };

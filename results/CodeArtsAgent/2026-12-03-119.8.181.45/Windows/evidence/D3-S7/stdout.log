@@ -1,10 +1,15 @@
 {
   "status": "FAIL",
-  "why": "VPC 创建失败: \u001b[1;93m获取项目ID失败,将使用当前配置项deploy中的项目ID\u001b[0m\n{\n  \"error_msg\": \"Incorrect IAM authentication information: Unauthorized\",\n  \"error_code\": \"APIGW.0301\",\n  \"request_id\": \"13e7b586f3a7dfdffb492964bf06b900\"\n}\n\n",
+  "why": "探针缺陷：CreateSecurityGroup 返回结构非 security_group.id，sgId=undefined → RDS DBS.200050 Invalid security group ID（已清理自建 VPC/子网/SG）",
   "result": {
-    "rc": 0,
-    "out": "\u001b[1;93m获取项目ID失败,将使用当前配置项deploy中的项目ID\u001b[0m\n{\n  \"error_msg\": \"Incorrect IAM authentication information: Unauthorized\",\n  \"error_code\": \"APIGW.0301\",\n  \"request_id\": \"13e7b586f3a7dfdffb492964bf06b900\"\n}\n\n\u001b[1;93m错误详情参见错误中心'https://console.huaweicloud.com/apiexplorer/#/errorcenter/VPC'\u001b[0m\n",
-    "err": "",
-    "parsed": null
+    "create": "\u001b[1;93mcli-jsonInput中各位置(如path、query、body、formData、header、cookie)传入的API参数优先于命令传入\u001b[0m\n{\n  \"error_msg\": \"Invalid security group ID.\",\n  \"error_code\": \"DBS.200050\"\n}\n\u001b[1;93m获取终端宽度失败,将使用默认宽度.若打印信息出现错乱,请调整终端宽度\u001b[0m\n\u001b[1;93m请求诊断请参考以下内容:\u001b[0m\n\u001b[1;93m+---+--------+----------+----------------------------------------+----------------------------------------+--------+\n|No.|产品名称|  错误码  |                错误信息                |                  描述                  |处理措施|\n+---+--------+----------+----------------------------------------+----------------------------------------+--------+\n| 1 |  RDS   |DBS.200050|T",
+    "cleanup": [
+      {
+        "subnet": 0
+      },
+      {
+        "vpc": 0
+      }
+    ]
   }
 }
