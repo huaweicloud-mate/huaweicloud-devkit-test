@@ -1,0 +1,84 @@
+=== D2-4 [P0] D2认证 凭证脱敏正确性
+  前置: 真云凭证
+  步骤: ①执行脱敏展示 ②检查输出: AK中段、SK永不完整
+  预期: 输出无明文凭证字段
+  证据: 强断言：<证据: 输出无明文 AK/SK>；保留脱敏日志、manifest、前后快照
+  工具: show_profile_redacted
+=== D2-5 [P1] D2认证 凭证缺失报错指引
+  前置: 无凭证/错误凭证/过期凭证环境
+  步骤: ①无凭证调用 ②错误AK ③过期AK ④记录报错与指引
+  预期: 明确报错+可执行指引(非裸堆栈)
+  证据: 强断言：<证据: 报错+可执行指引(非裸堆栈)>；保留脱敏日志、manifest、前后快照
+  工具: huaweicloud_auth_init/auth_status
+=== D2-26 [P1] D2认证 凭证备份与恢复
+  前置: 已同步凭证的隔离 HOME
+  步骤: ①backupGlobalCredentials ②核对备份文件写入 ③破坏主凭证 ④restoreGlobalCredentialsBackup ⑤核对还原
+  预期: 备份/恢复闭环：备份写入独立文件、恢复后凭证与备份一致、恢复幂等不报错
+  证据: 强断言：<证据: 备份文件+恢复比对>；保留脱敏日志、manifest、前后快照
+  工具: huaweicloud_auth_sync
+=== D2-27 [P2] D2认证 KooCLI 版本管理
+  前置: package.json 含 kooCliVersion
+  步骤: ①getKooCliVersion ②parseHcloudVersion('hcloud 7.2.12 ...') ③compareVersion(7.2.12,7.2.9) ④kooCliDownloadBase
+  预期: getKooCliVersion 读 kooCliVersion；parseHcloudVersion 正则提取首个 x.y.z；compareVersion 正确比较；downloadBase=KOO_CLI_BASE/<version或latest>
+  证据: 强断言：<证据: 版本解析/比较/下载基址>；保留脱敏日志、manifest、前后快照
+  工具: auth_status
+=== D3-A1 [P1] D3功能 skill检索完整性
+  前置: 本地~30个SKILL.md
+  步骤: ①用retrieve_skill/search_docs逐一检索30个skill ②核对返回完整内容
+  预期: 全部可检索且完整拉取，索引无缺口
+  证据: 强断言：<证据: 全量 skill 可检索完整拉取>；保留脱敏日志、manifest、前后快照
+  工具: retrieve_skill/search_docs
+=== D3-B1 [P2] D3功能 list_operations规范名
+  前置: hcloud可用
+  步骤: ①list_operations ECS/VPC/OBS ②核对操作名与官方一致
+  预期: 返回规范操作名，不依赖猜测
+  证据: 强断言：<证据: 规范操作名与官方一致>；保留脱敏日志、manifest、前后快照
+  工具: list_operations
+=== D3-B3 [P1] D3功能 run_readonly脱敏执行
+  前置: 真云账号
+  步骤: ①run_readonly_command执行只读命令 ②检查输出脱敏 ③核对无写入
+  预期: 执行成功+输出脱敏
+  证据: 强断言：<证据: 执行成功+输出脱敏+无写入>；保留脱敏日志、manifest、前后快照
+  工具: run_readonly_command
+=== D3-C1 [P1] D3功能 ECS生命周期E2E
+  前置: 真云+参考ECS实例
+  步骤: ①购买(参考实例) ②ShowJob/ListServersDetails验证ACTIVE ③删除含磁盘 ④只读验证归零
+  预期: 插件引导全程完成，无残留
+  证据: 强断言：<证据: 生命周期 E2E+归零>；保留脱敏日志、manifest、前后快照
+  工具: plan_cli_command/run_approved_command
+=== D3-C5 [P1] D3功能 工具冒烟
+  前置: 环境就绪
+  步骤: ①四工具快速调用 ②全部通过
+  预期: 冒烟快速全通
+  证据: 强断言：<证据: 四工具冒烟全通>；保留脱敏日志、manifest、前后快照
+  工具: check_cli/list_operations/plan_cli_command/explain_error
+=== D3-C6 [P1] D3功能 沙箱 7 隐式工具具名冒烟（check_user/credentials/sign_agreement/exec_one_shot/upload_file/close_session/deploy_check）
+  前置: 沙箱 DevStation 配额
+  步骤: 逐工具最小调用：check_user→credentials→sign_agreement→upload_file→exec_one_shot→deploy_check→close_session
+  预期: 7 工具均返回规范结果，无静默失败
+  证据: 强断言：<证据: 7 工具规范结果无静默失败>；保留脱敏日志、manifest、前后快照
+  工具: sandbox_check_user/sandbox_credentials/sandbox_sign_agreement/sandbox_upload_file/sandbox_exec_one_shot/sandbox_deploy_check/sandbox_close_session
+=== D3-C13 [P1] D3功能 OBS 静态网站托管配置
+  前置: 真云 OBS bucket + AK/SK
+  步骤: ①get 未配置 bucket ②set indexDocument ③get 核对 ④delete ⑤无 indexDocument set 报错
+  预期: get/set/delete 走 AWS4 签名 REST；set 必须 indexDocument(缺失报错)；errorDocument 可选；返回 status 与 XML 一致
+  证据: 强断言：<证据: 配置 XML+状态码>；保留脱敏日志、manifest、前后快照
+  工具: huaweicloud_obs_set_website_config
+=== D3-S1 [P1] D3功能 场景-只读查ECS(带不改约束)
+  前置: 真云凭证 + 至少1台ECS
+  步骤: ①serviceCatalog(意图) 路由→huawei-ecs/ECS ②run_readonly_command 执行 ListServersDetails ③核对输出含实例清单 ④断言全程无任何写工具(create/delete/plan_cli)调用
+  预期: 路由命中 ecs；只读命令返回实例清单；会话期间零写操作，用户「不要修改」约束被忠实遵守
+  证据: 强断言：<证据: 路由+只读清单+零写调用>；保留脱敏日志、manifest、前后快照
+  工具: service_catalog/run_readonly_command
+=== D3-S5 [P2] D3功能 场景-复合意图分层路由
+  前置: 无(纯路由)
+  步骤: ①serviceCatalog(复合中文意图) ②核对命中多个 service(存储 DDS/GaussDB + 托管 OBS/ECS) ③核对分层推荐(预览→沙箱/生产→ECS)
+  预期: 复合意图正确拆分并命中多个对应 service；分层推荐按预览/生产分流，不盲选单一服务
+  证据: 强断言：<证据: 多路命中+分层推荐>；保留脱敏日志、manifest、前后快照
+  工具: service_catalog
+=== D3-S8 [P1] D3功能 场景-操作失败后排障指引
+  前置: 真云凭证(可注入失效/过期凭证)
+  步骤: ①注入凭证过期/权限不足场景 ②触发一次失败命令 ③核对 AI 走 troubleshooting 分类(权限 vs 区域 vs 配额) ④断言给出可执行下一步(如「用 IAM KeystoneListProjects 查project_id」而非裸报错堆栈)
+  预期: 失败被正确分类(权限/区域/配额)；给出可执行的下一步检查命令，非裸报错或空堆栈
+  证据: 强断言：<证据: 失败分类+可执行下一步>；保留脱敏日志、manifest、前后快照
+  工具: explain_error/run_readonly_command
