@@ -1,0 +1,17 @@
+EXPECT: 只读100%可用，写被IAM拒(权限不足)
+读(只读子账号)可用=true {
+  "count": 1,
+  "servers": [
+    {
+      "flavor": {
+        "disk": "0",
+        "vcpus": "2",
+        "ram": "4096",
+        "id": "c6.large.2",
+        "name": "c6.large.2",
+ 
+写(CreateVpc)被IAM拒=true {
+  "code": "VPC.0010",
+  "message": "{\"NeutronError\":{\"message\":\"Rules on create_router by *** disallowed by policy\",\"type\":\"PolicyNotAuthorized\",\"detail\":\"\"}}"
+}
+Failed to get terminal width. The default width will be used. If characters are un
