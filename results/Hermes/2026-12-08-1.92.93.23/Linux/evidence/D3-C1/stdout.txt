@@ -1,24 +1,15 @@
-最小 flavor=kc1.small.1 (vcpus=1 ram=1024)
-镜像=467d75ba-7213-4e5c-b943-35e72e1aae7d Huawei Cloud EulerOS 3.0
-安全组=864c76cf-621b-485f-b94b-74bab108a6cb
-CreateVpc exit=0 id=8c53c614-34f6-46e7-a05c-16e52c3ac98e
-CreateSubnet exit=0 id=4f260e17-2601-4290-9d47-8134c3db538a
-Create exit=0 {
-  "error": {
-    "message": "The flavor does not match the image.",
-    "code": "Ecs.0005"
-  }
-}
-Failed to get terminal width. The default width will be used. If characters are unreadable, adjust the command window wid
-CREATE_FAIL: {
-  "error": {
-    "message": "The flavor does not match the image.",
-    "code": "Ecs.0005"
-  }
-}
-Failed to get terminal width. The default width will be used. If characters are unreadable, adjust the command window width.
-Diagnose the request as follows:
-+---+------------+----------+-------------------------+-------------------+---------------------------------------+
-|No.|Product Name|Error Cod
-删子网 exit=0 
-删VPC exit=0 
+flavor=c6.large.2 (vcpus=2 ram=4096)
+镜像=9c2f377e Huawei Cloud EulerOS 3.0 Standard 64 bit
+CreateVpc exit=0
+CreateSubnet exit=0
+Create exit=0 serverIds=[644d6dae-79bd-4a41-9a64-2d710ff12990]
+ECS 状态=ACTIVE ACTIVE=true
+Delete exit=0 job_id=ff808081a0ed1f3901a252614f27083c (删除异步)
+删子网 exit=0 / 删VPC exit=0
+归零复核（probe 结束后手动核实）：
+  - ECS ListServersDetails --server_id=644d6dae... => status=DELETED（华为云 DELETED 态保留在列表约 40h，属正常）
+  - ECS --name=devkit-e2e => count=0（无活跃 devkit ECS）
+  - VPC devkit-* => 0
+  - FunctionGraph devkit-* => 0
+  - OBS devkit-obs-* => 0（本轮创建的桶均已删）
+仅删除本次创建的 devkit-e2e-* 资源，未触碰他客户端/历史残留资源
