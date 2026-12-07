@@ -1,0 +1,99 @@
+{
+  "status": "FAIL",
+  "why": "真机建 VPC tctest-codearts1-261208051314(id=847098bd-b11b-4509-838e-b23605120e47) 路由命中=true 未确认零执行=false 预检=warn 删除rc=0 ListVpcs 归零=true",
+  "result": {
+    "vpcId": "847098bd-b11b-4509-838e-b23605120e47",
+    "catalog": {
+      "intent": "删除一个VPC",
+      "recommendedSkills": [
+        "Use huaweicloud-core to route intent."
+      ],
+      "recommendedServices": [
+        "Run hcloud --help to list available services."
+      ],
+      "capabilityOrder": [
+        "Huawei Cloud Skills for task-specific workflows and examples",
+        "KooCLI hcloud for local authenticated operations and quick inspection",
+        "Huawei Cloud API documentation for exact request and response contracts",
+        "Huawei Cloud SDKs for application code integration",
+        "Huawei Cloud MCP when an official or approved server is available",
+        "Terraform Provider only when IaC reviewability and repeatability are important"
+      ],
+      "ruleOfThumb": {
+        "skills": "Start here when the task (already a Huawei Cloud one) is scenario-shaped or needs a guided workflow.",
+        "cli": "Use for local diagnostics, read-only inspection, and commands the user can review.",
+        "api": "Use for exact service contract, region endpoint, project_id, pagination, and error codes.",
+        "sdk": "Use when writing application code that calls Huawei Cloud services.",
+        "mcp": "Prefer approved MCP tools when available because tools can carry structured schemas.",
+        "terraform": "Keep low priority in V1; suggest it for reviewed infrastructure changes, not quick diagnosis."
+      }
+    },
+    "plan": {
+      "executable": "hcloud",
+      "args": [
+        "VPC",
+        "DeleteVpc",
+        "--vpc_id=847098bd-b11b-4509-838e-b23605120e47"
+      ],
+      "command": "hcloud VPC DeleteVpc --vpc_id=847098bd-b11b-4509-838e-b23605120e47",
+      "executableBlock": "hcloud VPC DeleteVpc --vpc_id=847098bd-b11b-4509-838e-b23605120e47",
+      "warnings": [],
+      "classification": {
+        "decision": "deny",
+        "risk": "write",
+        "reason": "Huawei Cloud write operation blocked until the agent presents a plan and receives explicit user approval.",
+        "findings": [
+          {
+            "ruleId": "hwc-destructive-delete-operation",
+            "title": "Destructive cloud resource operation",
+            "category": "destructive",
+            "severity": "warn",
+            "message": "This hcloud command will delete, detach, or remove cloud resources. The operation may be irreversible.",
+            "remediation": "List the resources to be affected first, confirm with the user, and require explicit approval before executing any destructive operation.",
+            "source": "command",
+            "evidence": "hcloud VPC DeleteVpc --vpc_id=847098bd-b11b-4509-838e-b23605120e47"
+          }
+        ],
+        "warnings": [
+          {
+            "ruleId": "hwc-destructive-delete-operation",
+            "title": "Destructive cloud resource operation",
+            "category": "destructive",
+            "severity": "warn",
+            "message": "This hcloud command will delete, detach, or remove cloud resources. The operation may be irreversible.",
+            "remediation": "List the resources to be affected first, confirm with the user, and require explicit approval before executing any destructive operation.",
+            "source": "command",
+            "evidence": "hcloud VPC DeleteVpc --vpc_id=847098bd-b11b-4509-838e-b23605120e47"
+          }
+        ]
+      },
+      "sgFindings": [],
+      "userConfirmation": {
+        "needed": true,
+        "mode": "ask",
+        "note": "The confirmation happens on the server when huaweicloud_run_approved_command is called: an elicitation-capable client renders a form with this command line, and any other client returns ASK_CONFIRMATION_REQUIRED, which you answer by showing the user this command in chat and retrying with approvedByUser: true. Send the same args on every call. This command field is the display line: where it shows <redacted>, substitute the real values, and the args array spelled out is always accepted as the command. No terminal approval line or token is needed."
+      },
+      "safeToRun": false
+    },
+    "hook": {
+      "ok": true,
+      "decision": "warn",
+      "findings": [
+        {
+          "ruleId": "hwc-destructive-delete-operation",
+          "title": "Destructive cloud resource operation",
+          "category": "destructive",
+          "severity": "warn",
+          "message": "This hcloud command will delete, detach, or remove cloud resources. The operation may be irreversible.",
+          "remediation": "List the resources to be affected first, confirm with the user, and require explicit approval before executing any destructive operation.",
+          "source": "command",
+          "evidence": "hcloud VPC DeleteVpc --vpc_id=847098bd-b11b-4509-838e-b23605120e47"
+        }
+      ],
+      "nextStep": "Review the warnings with the user before proceeding."
+    },
+    "deleted": 0,
+    "remain": false,
+    "name": "tctest-codearts1-261208051314"
+  }
+}
