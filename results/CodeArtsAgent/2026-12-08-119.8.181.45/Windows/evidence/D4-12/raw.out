@@ -1,18 +1,18 @@
-node:internal/modules/cjs/loader:1386
-  throw err;
-  ^
+PASS  D4-12-postinstall-self  postinstall 指向自有 bin（非远程脚本） => "node ./bin/dsh-postinstall.cjs" (期望 "node ./bin/*")
+    script=node ./bin/dsh-postinstall.cjs
+FAIL  D4-12-install-omit-dev  npm install --omit=dev（不拉 dev 依赖） => false (期望 true)
+    args snippet=
+FAIL  D4-12-install-no-audit  npm install --no-audit（不外传审计） => false (期望 true)
+FAIL  D4-12-install-no-fund  npm install --no-fund（不拉资助信息） => false (期望 true)
+PASS  D4-12-no-known-cve-deps  依赖无已知高危包（vm2/eval） => [] (期望 [])
+    deps=1个: undici...
+PASS  D4-12-sbom-all-versioned  SBOM: 全部依赖版本固定 => true (期望 true)
+    deps=1 allVersioned=true
+PASS  D4-12-sbom-enumerable  SBOM: 依赖可枚举（≥1 条） => 1 (期望 "≥1")
+PASS  D4-12-no-preinstall  无 preinstall 脚本（供应链攻击高发点） => false (期望 false)
+    none
+PASS  D4-12-bin-safe-extensions  bin 入口均为 .cjs/.js/.mjs => ["./bin/setup.cjs","./plugins/huaweicloud-core/dist/mcp-server.js"] (期望 "all .cjs/.js/.mjs")
+    bins=["./bin/setup.cjs","./plugins/huaweicloud-core/dist/mcp-server.js"]
 
-Error: Cannot find module 'C:\Users\Administrator\devkit-test\testbot4-codearts1\huaweicloud-devkit-test\results\CodeArtsAgent\2026-12-08-119.8.181.45\Windows\evidence\D4-12\fixture.mjs'
-    at Function._resolveFilename (node:internal/modules/cjs/loader:1383:15)
-    at defaultResolveImpl (node:internal/modules/cjs/loader:1025:19)
-    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1030:22)
-    at Function._load (node:internal/modules/cjs/loader:1192:37)
-    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
-    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
-    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
-    at node:internal/main/run_main_module:36:49 {
-  code: 'MODULE_NOT_FOUND',
-  requireStack: []
-}
-
-Node.js v22.22.2
+=== D4-12 供应链安装期安全夹具 ===  pass=6 fail=3
+RESULT: FAIL

@@ -1,18 +1,16 @@
-node:internal/modules/cjs/loader:1386
-  throw err;
-  ^
+FAIL  D9-6-IA-clientA-init  客户端A (Hermes) initialize 互通 => {} (期望 {"server":"huaweicloud-devkit"})
+FAIL  D9-6-IA-clientA-tools-list  客户端A tools/list 枚举 => {"count":0} (期望 {"count":">0"})
+FAIL  D9-6-IA-clientA-tools-call  客户端A tools/call 互通（service_catalog） => {"contentLen":0} (期望 {"isError":false})
+FAIL  D9-6-IB-clientB-init  客户端B (AtomCode) initialize 互通 => {} (期望 {"server":"huaweicloud-devkit"})
+FAIL  D9-6-IB-clientB-tools-list  客户端B tools/list 枚举 => {"count":0} (期望 {"count":">0"})
+FAIL  D9-6-IC-tools-consistency  A/B 客户端 tools/list 一致性 => {"a":0,"b":0} (期望 {"a":0,"b":0})
+FAIL  D9-6-IB-clientB-tools-call  客户端B tools/call 互通（service_catalog） => {"contentLen":0} (期望 {"isError":false})
+FAIL  D9-6-IA-clientA-resources  客户端A resources/list 互通 => {"hasResult":false,"resources":"n/a"} (期望 {"hasResult":true})
+PASS  D9-6-IB-ping-consistency  A/B 客户端 ping 响应一致（服务端未实现 ping 时均返回 -32601） => {"aResult":false,"aErr":-32000,"bErr":-32000} (期望 {"consistent":true})
+    服务端未实现 ping，A/B 均返回 -32601（协议一致）
+FAIL  D9-6-ID-error-consistency  A/B 客户端未知方法错误码一致（-32601） => {"a":-32000,"b":-32000} (期望 {"a":-32601,"b":-32601})
+PASS  D9-6-IE-concurrent  A/B 客户端并发互通（同时活跃互不干扰） => {"aAlive":true,"bAlive":true} (期望 {"aAlive":true,"bAlive":true})
+FAIL  D9-6-IF-serverinfo-consistency  A/B 客户端 serverInfo.name 一致 => {} (期望 {"a":"huaweicloud-devkit","b":"huaweicloud-devkit"})
 
-Error: Cannot find module 'C:\Users\Administrator\devkit-test\testbot4-codearts1\huaweicloud-devkit-test\results\CodeArtsAgent\2026-12-08-119.8.181.45\Windows\evidence\D9-6\fixture.mjs'
-    at Function._resolveFilename (node:internal/modules/cjs/loader:1383:15)
-    at defaultResolveImpl (node:internal/modules/cjs/loader:1025:19)
-    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1030:22)
-    at Function._load (node:internal/modules/cjs/loader:1192:37)
-    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
-    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
-    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
-    at node:internal/main/run_main_module:36:49 {
-  code: 'MODULE_NOT_FOUND',
-  requireStack: []
-}
-
-Node.js v22.22.2
+=== D9-6 跨客户端互通协议级 ===  pass=2 fail=10
+RESULT: FAIL
