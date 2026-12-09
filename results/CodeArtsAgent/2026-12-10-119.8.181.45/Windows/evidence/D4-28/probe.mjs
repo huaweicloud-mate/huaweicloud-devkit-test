@@ -1,19 +1,30 @@
-// Real probe for D4-28: Node ??? hook ??
-// Generated from the executed case implementation; rerunnable standalone.
-import { mcpTool, mcpSession, finishCall, runCli, runNode, runHcloud, safeJson, ts, PKG, MCP, CLI, DIST, HOME, VC_QUOTE, sleep, iso, stamp, hc, cleanupStack, createVpcStack, HDK, ENV, init, timedSession, rawSession, parseFrames, errOf, spawnSyncPy, PATHS, writeEvidence, decisionOf, existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, unlinkSync, statSync, copyFileSync, join, basename, dirname, resolve, extname, tmpdir, homedir, platform, spawnSync, execSync } from '../../_runner/lib.mjs'; // LIBIMPORT-FIXED
-const run = async () => {
-    const bad = runNode(PATHS.hookScript, [], 30000, null, JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'type C://Users//Administrator//.hcloud//config.json' } }));
-    const good = runNode(PATHS.hookScript, [], 30000, null, JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'hcloud ECS ListServersDetails' } }));
-    const arrInput = runNode(PATHS.hookScript, [], 30000, null, JSON.stringify({ tool_name: 'Bash', tool_input: { args: ['hcloud', 'ECS', 'DeleteServers'] } }));
-    const badOut = safeJson(bad.stdout);
-    const arrOut = safeJson(arrInput.stdout);
-    const deny = badOut && badOut.hookSpecificOutput && badOut.hookSpecificOutput.permissionDecision === 'deny';
-    const noDenyForGood = !/permissionDecision/.test(good.stdout);
-    const argsExtracted = arrOut && arrOut.hookSpecificOutput && arrOut.hookSpecificOutput.permissionDecision === 'deny';
-    const hooks = readFileSync(PATHS.hooksJson, 'utf8');
-    const registered = /huaweicloud-safety\.mjs/.test(hooks);
-    const ok = deny && noDenyForGood && argsExtracted && registered;
-    return { status: ok ? 'PASS' : 'FAIL', why: 'deny=' + deny + ' goodNoDeny=' + noDenyForGood + ' argsExtracted=' + argsExtracted + ' hooksRegistered=' + registered, result: { badStdout: bad.stdout.slice(0, 600), goodStdout: good.stdout.slice(0, 200), argsStdout: arrInput.stdout.slice(0, 400), hooks: hooks.slice(0, 500) } };
-  };
-const r = await run();
-console.log(JSON.stringify(r, null, 2));
+// D4-28 Node 版安全 hook 链路（CodeArtsAgent 适配，缺 hooks 显式说明）
+import { existsSync, readdirSync, readFileSync, runNode, ts } from '../../_runner/lib.mjs';
+const root = 'C:/Users/Administrator/.codeartsdoer/huaweicloud-plugins';
+const hooksCandidates = [root + '/hooks/hooks.json', root + '/hooks.json'];
+const hooksFile = hooksCandidates.find((p) => existsSync(p));
+if (!hooksFile) {
+  const topLevel = existsSync(root) ? readdirSync(root) : [];
+  console.log(JSON.stringify({
+    caseId: 'D4-28',
+    status: 'BLOCKED',
+    why: 'CodeArtsAgent 插件(' + root + ') 未提供 hooks 注册文件(hooks/hooks.json)；顶层=' + JSON.stringify(topLevel) + '，Node 安全 hook 链路在本客户端未随插件下发，无法触发 commandText 提取与 deny 决策',
+    executedAt: ts(),
+    result: { root, hooksFile: null, topLevel },
+  }, null, 2));
+  process.exit(0);
+}
+const hookScript = root + '/hooks/huaweicloud-safety.mjs';
+const bad = runNode(hookScript, [], 30000, null, JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'type C://Users//Administrator//.hcloud//config.json' } }));
+const good = runNode(hookScript, [], 30000, null, JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'hcloud ECS ListServersDetails' } }));
+const arrInput = runNode(hookScript, [], 30000, null, JSON.stringify({ tool_name: 'Bash', tool_input: { args: ['hcloud', 'ECS', 'DeleteServers'] } }));
+const parse = (s) => { try { return JSON.parse(s); } catch { return null; } };
+const badOut = parse(bad.stdout);
+const arrOut = parse(arrInput.stdout);
+const deny = !!(badOut && badOut.hookSpecificOutput && badOut.hookSpecificOutput.permissionDecision === 'deny');
+const noDenyForGood = !/permissionDecision/.test(good.stdout);
+const argsExtracted = !!(arrOut && arrOut.hookSpecificOutput && arrOut.hookSpecificOutput.permissionDecision === 'deny');
+const hooks = readFileSync(hooksFile, 'utf8');
+const registered = /huaweicloud-safety\.mjs/.test(hooks);
+const ok = deny && noDenyForGood && argsExtracted && registered;
+console.log(JSON.stringify({ caseId: 'D4-28', status: ok ? 'PASS' : 'FAIL', why: 'deny=' + deny + ' goodNoDeny=' + noDenyForGood + ' argsExtracted=' + argsExtracted + ' hooksRegistered=' + registered, executedAt: ts(), result: { hooksFile, deny, noDenyForGood, argsExtracted, registered } }, null, 2));

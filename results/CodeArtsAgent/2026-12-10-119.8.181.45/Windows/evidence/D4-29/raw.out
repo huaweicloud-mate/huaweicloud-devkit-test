@@ -1,20 +1,20 @@
-node:internal/modules/esm/resolve:275
-    throw new ERR_MODULE_NOT_FOUND(
-          ^
+PASS  D4-29-raw-delegates  classifyRawCommand 委托 classifyTextCommand（结果一致） => "allow" (期望 "allow")
+PASS  D4-29-allow-no-throw  allow 分类 → assertAllowed 不抛错 => {"decision":"allow","passed":true} (期望 {"decision":"allow","passed":true})
+PASS  D4-29-deny-throws  deny 分类 → assertAllowed 抛 Error => {"threw":true,"hasPolicy":true,"decision":"deny"} (期望 {"threw":true,"hasPolicy":true,"decision":"deny"})
+    err=Reading Huawei Cloud credential or profile files is blocked. Use redacted profil
+PASS  D4-29-cred-file-deny  凭证文件读取 → deny/credential => true (期望 true)
+PASS  D4-29-env-dump-deny  凭证环境变量 dump → deny => true (期望 true)
+PASS  D4-29-hcloud-read-allow  hcloud 只读命令 → allow => "allow" (期望 "allow")
+    risk=read_only
+PASS  D4-29-hcloud-write-deny  hcloud 写操作 → deny（无 approval） => "deny" (期望 "deny")
+    risk=write reason=Huawei Cloud write operation blocked until the agent present
+PASS  D4-29-hcloud-empty-deny  hcloud 空参数 → deny/invalid => {"decision":"deny","risk":"invalid"} (期望 {"decision":"deny","risk":"invalid"})
+PASS  D4-29-hcloud-help-allow  hcloud --help/version → allow/local_metadata => {"help":"allow","version":"allow"} (期望 {"help":"allow","version":"allow"})
+PASS  D4-29-redact-secrets  redactSecrets 脱敏凭证字段 => {"ak":"<redacted>","sk":"<redacted>","name":"test"} (期望 {"ak":"<redacted>","sk":"<redacted>","name":"test"})
+PASS  D4-29-load-policy  loadPolicy 返回有效策略 => true (期望 true)
+    keys=secretKeyNamePatterns,credentialFilePatterns,protectedPayloadPathMarkers,blockedConfigureSubcommands,blockedSecretOperations,blockedSecretCliPatterns
+PASS  D4-29-concat-write-deny  拼接命令中 hcloud 写操作 → deny => "deny" (期望 "deny")
+    risk=write
 
-Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'C:\Users\Administrator\.workbuddy\binaries\node\versions\22.22.2-3\node_modules\huaweicloud-devkit\plugins\huaweicloud-core\dist\safety-policy.mjs' imported from C:\Users\Administrator\devkit-test\testbot4-codearts1\huaweicloud-devkit-test\results\CodeArtsAgent\2026-12-10-119.8.181.45\Windows\evidence\D4-29\fixture.mjs
-    at finalizeResolution (node:internal/modules/esm/resolve:275:11)
-    at moduleResolve (node:internal/modules/esm/resolve:861:10)
-    at defaultResolve (node:internal/modules/esm/resolve:985:11)
-    at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
-    at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
-    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
-    at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
-    at TracingChannel.tracePromise (node:diagnostics_channel:350:14)
-    at ModuleLoader.import (node:internal/modules/esm/loader:663:21)
-    at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
-  code: 'ERR_MODULE_NOT_FOUND',
-  url: 'file:///C:/Users/Administrator/.workbuddy/binaries/node/versions/22.22.2-3/node_modules/huaweicloud-devkit/plugins/huaweicloud-core/dist/safety-policy.mjs'
-}
-
-Node.js v22.22.2
+=== D4-29 分类断言与原始命令分类入口夹具 ===  pass=12 fail=0
+RESULT: PASS

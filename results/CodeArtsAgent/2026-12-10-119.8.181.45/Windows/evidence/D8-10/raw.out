@@ -1,20 +1,15 @@
-node:internal/modules/esm/resolve:275
-    throw new ERR_MODULE_NOT_FOUND(
-          ^
+PASS  D8-10-backup-path  mcpBackupFilePath 路径 => "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\multica-task-1257942136\\d8-10-mcp-1796851615819\\.config\\huaweicloud\\devkit-mcp-backup.json" (期望 "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\multica-task-1257942136\\d8-10-mcp-1796851615819\\.config\\huaweicloud\\devkit-mcp-backup.json")
+PASS  D8-10-save-read-delta  saveAgentDelta → readAgentDelta 往返 => {"cmd":["--debug"],"env":{"MY_VAR":"val"},"timeout":600000} (期望 {"cmd":["--debug"],"env":{"MY_VAR":"val"},"timeout":600000})
+PASS  D8-10-take-once  takeAgentDelta 取走后 readAgentDelta 返回 null => {"taken":true,"after":null} (期望 {"taken":true,"after":null})
+PASS  D8-10-purge-deletes  purgeBackup 删除文件 => {"purged":true,"exists":false} (期望 {"purged":true,"exists":false})
+PASS  D8-10-purge-no-file  purgeBackup 文件不存在不崩溃 => false (期望 false)
+PASS  D8-10-merge-command-style  mergeCommandStyle 保留用户参数 + 更新路径 => {"cmd":["node","/opt/huaweicloud-devkit/plugins/huaweicloud-core/src/mcp-server.mjs","--user-arg"],"timeout":100000,"changed":true} (期望 {"cmd":["node","/opt/huaweicloud-devkit/plugins/huaweicloud-core/src/mcp-server.mjs","--user-arg"],"timeout":100000,"changed":true})
+PASS  D8-10-merge-args-style  mergeArgsStyle 保留 env + 注入 required => {"args":["/opt/huaweicloud-devkit/plugins/huaweicloud-core/src/mcp-server.mjs"],"env":{"MY_VAR":"val","REQUIRED_ENV":"1"},"changed":true} (期望 {"args":["/opt/huaweicloud-devkit/plugins/huaweicloud-core/src/mcp-server.mjs"],"env":{"MY_VAR":"val","REQUIRED_ENV":"1"},"changed":true})
+PASS  D8-10-merge-file-style  mergeMcpServersFile 合并 mcpServers => {"entryArgs":["/opt/huaweicloud-devkit/plugins/huaweicloud-core/src/mcp-server.mjs"],"configHas":true,"changed":true} (期望 {"entryArgs":["/opt/huaweicloud-devkit/plugins/huaweicloud-core/src/mcp-server.mjs"],"configHas":true,"changed":true})
+PASS  D8-10-extract-apply-command  extractUserDelta→applyUserDelta 往返（command） => {"cmd":["node","/opt/huaweicloud-devkit/plugins/huaweicloud-core/src/mcp-server.mjs","--user-flag"],"env":{"MY_VAR":"x"},"timeout":500000} (期望 {"cmd":["node","/opt/huaweicloud-devkit/plugins/huaweicloud-core/src/mcp-server.mjs","--user-flag"],"env":{"MY_VAR":"x"},"timeout":500000})
+PASS  D8-10-extract-apply-args  extractUserDelta→applyUserDelta 往返（args） => {"args":["/opt/huaweicloud-devkit/plugins/huaweicloud-core/src/mcp-server.mjs","--arg1"],"env":{"K":"v"},"enabled":false} (期望 {"args":["/opt/huaweicloud-devkit/plugins/huaweicloud-core/src/mcp-server.mjs","--arg1"],"env":{"K":"v"},"enabled":false})
+PASS  D8-10-merge-env-no-overwrite  mergeEnv 不覆盖用户已设值 => "user-override" (期望 "user-override")
+PASS  D8-10-required-env-excluded  REQUIRED_ENV_KEYS 不被备份 => ["MY_VAR"] (期望 ["MY_VAR"])
 
-Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'C:\Users\Administrator\.workbuddy\binaries\node\versions\22.22.2-3\node_modules\huaweicloud-devkit\plugins\huaweicloud-core\dist\mcp-config-backup.mjs' imported from C:\Users\Administrator\devkit-test\testbot4-codearts1\huaweicloud-devkit-test\results\CodeArtsAgent\2026-12-10-119.8.181.45\Windows\evidence\D8-10\fixture.mjs
-    at finalizeResolution (node:internal/modules/esm/resolve:275:11)
-    at moduleResolve (node:internal/modules/esm/resolve:861:10)
-    at defaultResolve (node:internal/modules/esm/resolve:985:11)
-    at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
-    at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
-    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
-    at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
-    at TracingChannel.tracePromise (node:diagnostics_channel:350:14)
-    at ModuleLoader.import (node:internal/modules/esm/loader:663:21)
-    at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
-  code: 'ERR_MODULE_NOT_FOUND',
-  url: 'file:///C:/Users/Administrator/.workbuddy/binaries/node/versions/22.22.2-3/node_modules/huaweicloud-devkit/plugins/huaweicloud-core/dist/mcp-config-backup.mjs'
-}
-
-Node.js v22.22.2
+=== D8-10 MCP 配置备份与合并夹具 ===  pass=12 fail=0
+RESULT: PASS

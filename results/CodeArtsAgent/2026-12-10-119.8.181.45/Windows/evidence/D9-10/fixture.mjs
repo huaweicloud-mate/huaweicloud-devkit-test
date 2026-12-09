@@ -25,7 +25,7 @@ function rec(id, title, ok, actual, expected, detail = '') {
   if (detail) console.log('    ' + detail);
 }
 
-const remoteMod = await import(new URL(`file://${hdkSrc}/mcp-server-remote.mjs`).href);
+const remoteMod = await import(new URL(`file://${hdkSrc}/mcp-server-remote.js`).href);
 const { startRemoteServer, DEFAULT_PORT, DEFAULT_HOST } = remoteMod;
 rec('D9-10-defaults', 'DEFAULT_PORT=9528 DEFAULT_HOST=127.0.0.1', DEFAULT_PORT === 9528 && DEFAULT_HOST === '127.0.0.1',
     { port: DEFAULT_PORT, host: DEFAULT_HOST }, { port: 9528, host: '127.0.0.1' });
