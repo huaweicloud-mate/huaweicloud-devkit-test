@@ -1,0 +1,21 @@
+flavor=c6.large.2 (vcpus=2 ram=4096)
+镜像=9c2f377e-7f49-4fdf-b0be-c6c8d3b96fde Huawei Cloud EulerOS 3.0 Standard 64 bit
+CreateVpc exit=0 id=f362ae69-105d-4d19-a051-02407d4a85f7
+CreateSubnet exit=0 id=0050ee83-6ba9-41cc-b575-3393d09fede1
+Create exit=0 {
+  "job_id": "ff808081a0ed145901a25ca6d6f40355",
+  "serverIds": [
+    "362a9ac4-c9af-4cc2-a801-f64efeddfcac"
+  ]
+}
+
+ECS 状态=ACTIVE ACTIVE=true
+Delete exit=0 {
+  "job_id": "ff808081a0ed144001a25ca753da161a"
+}
+
+name过滤残留=1 非DELETED=1 statuses=ACTIVE
+name过滤残留=1 非DELETED=1 statuses=ACTIVE
+ECS 归零(非DELETED=0)=true
+删子网 exit=0
+删VPC exit=0
