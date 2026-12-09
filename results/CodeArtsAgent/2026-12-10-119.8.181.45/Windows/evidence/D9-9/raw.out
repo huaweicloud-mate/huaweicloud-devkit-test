@@ -1,6 +1,6 @@
 PASS  D9-9-capability-probe  能力探测：capabilities.notifications.cancellation 是否存在 => {"declared":false,"cancellation":false} (期望 "按实测标注")
     capabilities={} — 未声明→SPEC-MISMATCH 不假定支持
-PASS  D9-9-client-timeout  tools/call 30s 挂起由客户端超时（未挂死） => "客户端在 10022ms 超时返回 huaweicloud_service_catalog" (期望 "客户端超时（30s 挂起 > 客户端超时窗口）")
+PASS  D9-9-client-timeout  tools/call 30s 挂起由客户端超时（未挂死） => "客户端在 10001ms 超时返回 huaweicloud_service_catalog" (期望 "客户端超时（30s 挂起 > 客户端超时窗口）")
 PASS  D9-9-timeout-error-shape  超时错误契约 {code:-32000, message:含 "timeout"} => {"code":-32000,"message":"timeout"} (期望 {"code":-32000,"message":"timeout"})
     客户端侧超时语义：向上层抛 {code:-32000, message:含 "timeout"}（JSON-RPC 超时错误精确值）；取消能力按 capabilities 实测
 PASS  D9-9-cancellation-not-declared  取消能力未声明→SPEC-MISMATCH 标注 => "SPEC-MISMATCH" (期望 "SPEC-MISMATCH")

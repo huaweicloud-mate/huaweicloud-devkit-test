@@ -35,7 +35,7 @@ mkdirSync(tmp, { recursive: true });
 const DELAY_MS = Number(process.env.D9_DELAY_MS || 30000);
 const delayTool = process.env.D9_DELAY_TOOL || 'huaweicloud_service_catalog';
 const serverSrc = `
-import { dispatch } from ${JSON.stringify(await new URL(`file://${hdkSrc}/mcp-protocol.mjs`).href)};
+import { dispatch } from ${JSON.stringify(await new URL(`file://${hdkSrc}/mcp-protocol.js`).href)};
 import { readFileSync } from 'node:fs';
 const DELAY_MS = ${DELAY_MS};
 const DELAY_TOOL = ${JSON.stringify(delayTool)};
