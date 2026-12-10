@@ -1,24 +1,21 @@
-最小 flavor=kc1.small.1 (vcpus=1 ram=1024)
-镜像=467d75ba-7213-4e5c-b943-35e72e1aae7d Huawei Cloud EulerOS 3.0
-安全组=ae22e9d3-5178-4deb-8e20-ca5cc6864c2b
-CreateVpc exit=0 id=e76d91cf-0e23-4d02-82f8-46e9fbd1e80f
-CreateSubnet exit=0 id=1749d781-5f35-482a-9864-d677bfb70205
+flavor=c6.large.2 (vcpus=2 ram=4096)
+镜像=9c2f377e-7f49-4fdf-b0be-c6c8d3b96fde Huawei Cloud EulerOS 3.0 Standard 64 bit
+CreateVpc exit=0 id=24690d37-0518-4182-a0e3-c01591af0683
+CreateSubnet exit=0 id=699c2764-d908-431f-ad9a-ddf82c398cd0
 Create exit=0 {
-  "error": {
-    "message": "The flavor does not match the image.",
-    "code": "Ecs.0005"
-  }
+  "job_id": "ff808081a0ed145901a261d6cf310a43",
+  "serverIds": [
+    "5a8fa4e6-10d9-4ea6-bfdc-a0c98bad1761"
+  ]
 }
-Failed to get terminal width. The default width will be used. If characters are unreadable, adjust the command window wid
-CREATE_FAIL: {
-  "error": {
-    "message": "The flavor does not match the image.",
-    "code": "Ecs.0005"
-  }
+
+ECS 状态=ACTIVE ACTIVE=true
+Delete exit=0 {
+  "job_id": "ff808081a0ed144001a261d74c0559da"
 }
-Failed to get terminal width. The default width will be used. If characters are unreadable, adjust the command window width.
-Diagnose the request as follows:
-+---+------------+----------+-------------------------+-------------------+---------------------------------------+
-|No.|Product Name|Error Cod
-删子网 exit=0 
-删VPC exit=0 
+
+name过滤残留=1 非DELETED=1 statuses=ACTIVE
+name过滤残留=1 非DELETED=1 statuses=ACTIVE
+ECS 归零(非DELETED=0)=true
+删子网 exit=0
+删VPC exit=0
