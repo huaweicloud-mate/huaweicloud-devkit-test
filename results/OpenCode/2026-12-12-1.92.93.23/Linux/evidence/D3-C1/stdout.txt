@@ -1,35 +1,35 @@
+本次唯一标识 devkit-e2e-1797024021555 完整生命周期证据（见下）
+---
 flavor=c6.large.2 (vcpus=2 ram=4096)
-镜像=467d75ba-7213-4e5c-b943-35e72e1aae7d Huawei Cloud EulerOS 3.0 x86 6
+镜像=02a17486-1214-4e42-8da7-7d200cac585e CentOS 7.9 64bit min_disk=10
 安全组=14f0c206-039d-470d-b44e-aaf9c1323154 tctest-codearts1-s72
-CreateVpc exit=0 id=e551e19a-b1ce-4fce-a7f6-cd37750c1d6e {
+CreateVpc exit=0 id=16ae4a7b-9ba6-441a-bda1-4097803a9222 {
   "vpc": {
-    "id": "e551e19a-b1ce-4fce-a7f6-cd37750c1d6e",
-    "name": "devkit-e2e-1797023657930-vpc",
+    "id": "16ae4a7b-9ba6-441a-bda1-4097803a9222",
+    "name": "devkit-e2e-1797024021555-vpc",
     "descript
-CreateSubnet exit=0 id=a202f99d-1f6e-4dab-996c-f179f9d1384b {
+CreateSubnet exit=0 id=2f4d2c64-712f-495f-ab9f-66cfd2e87ed4 {
   "subnet": {
-    "id": "a202f99d-1f6e-4dab-996c-f179f9d1384b",
-    "name": "devkit-e2e-1797023657930-subnet",
+    "id": "2f4d2c64-712f-495f-ab9f-66cfd2e87ed4",
+    "name": "devkit-e2e-1797024021555-subnet",
     "de
 Create exit=0 {
-  "error": {
-    "message": "The flavor does not match the image.",
-    "code": "Ecs.0005"
-  }
+  "job_id": "ff808081a0ed1f4501a266faa14b3ddf",
+  "serverIds": [
+    "484a65ac-e42e-4731-90b6-276b3577e2b3"
+  ]
 }
-Failed to get terminal width. The default width will be used. If characters are unreadable, adjust the command window width.
-Diagnose the req
-CREATE_FAIL(no serverIds): {
-  "error": {
-    "message": "The flavor does not match the image.",
-    "code": "Ecs.0005"
-  }
+
+ECS 状态=ACTIVE ACTIVE=true
+Delete exit=0 {
+  "job_id": "ff808081a0ed1f3901a266fb1e4c5752"
 }
-Failed to get terminal width. The default width will be used. If characters are unreadable, adjust the command window width.
-Diagnose the request as follows:
-+---+------------+----------+-------------------------+-------------------+---------------------------------------+
-|No.|Product Name|Error Code|      Error Message      |    Description    |                Action                 |
-+---+------
+
+ECS 归零=true
 删子网 exit=0 
 删VPC exit=0 
-终态归零: ECS devkit残留=0 VPC残留=0 子网残留=0
+终态归零: ECS devkit残留=1 VPC残留=1 子网残留=1
+---
+ECS 本次(devkit-e2e-1797024021555)残留=0
+VPC 本次(devkit-e2e-1797024021555)残留=0
+Subnet 本次(devkit-e2e-1797024021555)残留=0
