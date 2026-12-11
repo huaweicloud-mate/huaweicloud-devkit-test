@@ -1,34 +1,22 @@
 flavor=c6.large.2 (vcpus=2 ram=4096)
 镜像=9c2f377e-7f49-4fdf-b0be-c6c8d3b96fde Huawei Cloud EulerOS 3.0 Standard 64 bit
-CreateVpc exit=0 id=866905cf-dc77-4742-a465-d55578e1bcea
-CreateSubnet exit=0 id=7aab8024-17f4-468f-af2a-719761c82893
+CreateVpc exit=0 id=9708eb87-7252-48d6-8ce2-a483ee9ce4e7
+CreateSubnet exit=0 id=a9dca88b-d75a-4a4f-8d57-fd180b379a92
 Create exit=0 {
-  "job_id": "ff808081a0ed143a01a266fae9354157",
+  "job_id": "ff808081a0ed1f4501a267049f4e4561",
   "serverIds": [
-    "55172a84-5e9a-4e0f-af4f-d4b47c5f80e7"
+    "b0d43631-95be-490e-ae71-062defb80fde"
   ]
 }
 
 ECS 状态=ACTIVE ACTIVE=true
-Delete exit=0 {
-  "job_id": "ff808081a0ed1f4501a266fb3ce93ece"
+ACTIVE 后稳定等待 20s（防删除时序 race）
+Delete(第1次) exit=0 {
+  "job_id": "ff808081a0ed145901a2670591737143"
 }
 
 name过滤残留=1 非DELETED=1 statuses=ACTIVE
 name过滤残留=1 非DELETED=1 statuses=ACTIVE
-name过滤残留=1 非DELETED=1 statuses=ACTIVE
-name过滤残留=1 非DELETED=1 statuses=ACTIVE
-name过滤残留=1 非DELETED=1 statuses=ACTIVE
-name过滤残留=1 非DELETED=1 statuses=ACTIVE
-name过滤残留=1 非DELETED=1 statuses=ACTIVE
-name过滤残留=1 非DELETED=1 statuses=ACTIVE
-name过滤残留=1 非DELETED=1 statuses=ACTIVE
-name过滤残留=1 非DELETED=1 statuses=ACTIVE
-name过滤残留=1 非DELETED=1 statuses=ACTIVE
-name过滤残留=1 非DELETED=1 statuses=ACTIVE
-name过滤残留=1 非DELETED=1 statuses=ACTIVE
-name过滤残留=1 非DELETED=1 statuses=ACTIVE
-name过滤残留=1 非DELETED=1 statuses=ACTIVE
-ECS 归零(非DELETED=0)=false
+ECS 归零(非DELETED=0)=true
 删子网 exit=0
 删VPC exit=0
