@@ -1,4 +1,4 @@
-// d3c1-retry.mjs — D3-C1 ECS 生命周期 E2E（修正镜像选择：Standard x86，排除 for E/Arm/GPU）
+// d3c1-retry2.mjs — D3-C1 ECS 生命周期 E2E（修复删除时序 race：ACTIVE 后稳定等待 + 删除 job 失败重试）
 process.env.HUAWEICLOUD_VENDOR_CHALLENGE = 'off';
 const { spawnSync } = await import("node:child_process");
 const { land } = await import("/tmp/dailytest/lib-evd.mjs");
@@ -13,12 +13,10 @@ const out = []; let ok = false;
 let serverId=null, vpcId=null, subnetId=null;
 const uniq = `devkit-e2e-${ts()}`;
 try {
-  // flavor: 固定 c6.large.2 (2C4G x86, generation c6)
   const fl = jx(hc(["ECS","ListFlavors","--cli-region="+REGION]).out);
   const fls = (fl?.flavors||[]).filter(f=>/^s?c[36]/.test(f.id) && +f.ram>=4096 && +f.vcpus>=2).sort((a,b)=> (a.vcpus-b.vcpus)||(a.ram-b.ram));
   const flavor = fls.find(f=>f.id==='c6.large.2') || fls[0];
   out.push(`flavor=${flavor?.id} (vcpus=${flavor?.vcpus} ram=${flavor?.ram})`);
-  // image: 优先 Standard 且排除 for E/Arm/GPU/Tesla/Quadro/FPGA/裸金属
   const imgs = jx(hc(["IMS","ListImages","--cli-region="+REGION,"--__imagetype=gold","--status=active"]).out);
   const all = (imgs?.images||[]);
   const pick = (arr, re, exclude) => arr.find(i=>re.test(i.name||'') && !exclude.test(i.name||''));
@@ -41,18 +39,29 @@ try {
       `--server.name=${uniq}`, `--server.flavorRef=${flavor.id}`, `--server.imageRef=${image.id}`,
       "--server.root_volume.volumetype=SSD", `--server.vpcid=${vpcId}`, `--server.nics.1.subnet_id=${subnetId}`,
       `--server.security_groups.1.id=${sg.id}`]);
-    out.push(`Create exit=${cr.code} ${cr.out.slice(0,220)}`);
+    out.push(`Create exit=${cr.code} ${cr.out.slice(0,200)}`);
     const cj2 = jx(cr.out);
     serverId = cj2?.serverIds?.[0] || null;
     if (serverId && cj2?.serverIds?.length) {
       let active=false, st="?";
       for (let i=0;i<30;i++){ const ld=jx(hc(["ECS","ListServersDetails","--cli-region="+REGION,"--server_id="+serverId]).out); const s=(ld?.servers||[])[0]; st=s?.status; if(['ACTIVE','ERROR','SHUTOFF'].includes(st)){active=st==='ACTIVE';break;} await new Promise(r=>setTimeout(r,10000)); }
       out.push(`ECS 状态=${st} ACTIVE=${active}`);
-      const del = hc(["ECS","DeleteServers","--cli-region="+REGION,`--servers.1.id=${serverId}`,"--delete_publicip=true","--delete_volume=true"]);
-      out.push(`Delete exit=${del.code} ${del.out.slice(0,120)}`);
+      // 修复：ACTIVE 后稳定等待 20s，避免后端创建任务未收尾导致删除 job 报 "is creating"
+      if (active) { out.push(`ACTIVE 后稳定等待 20s（防删除时序 race）`); await new Promise(r=>setTimeout(r,20000)); }
+
+      // 删除（job 失败重试，最多 4 次）——真机执行，只删本次创建
+      let delOk=false; let delOut="";
+      for (let attempt=1; attempt<=4 && !delOk; attempt++) {
+        const del = hc(["ECS","DeleteServers","--cli-region="+REGION,`--servers.1.id=${serverId}`,"--delete_publicip=true","--delete_volume=true"]);
+        delOut = del.out.slice(0,160);
+        const dj = jx(del.out);
+        if (del.code===0 && dj?.job_id && !/can't be deleted|is creating/i.test(del.out)) { delOk=true; out.push(`Delete(第${attempt}次) exit=${del.code} ${delOut}`); break; }
+        out.push(`Delete(第${attempt}次) 未成功 exit=${del.code} ${delOut}`);
+        await new Promise(r=>setTimeout(r,15000));
+      }
       // 归零断言：删异步 status=DELETED 会留列表，用 --name 过滤本项目名，统计非 DELETED 实例 count=0
       let zero=false;
-      for (let i=0;i<15;i++){
+      for (let i=0;i<18;i++){
         const ld2=jx(hc(["ECS","ListServersDetails","--cli-region="+REGION,"--name="+uniq]).out);
         const srv2=(ld2?.servers||[]);
         const nonDeleted=srv2.filter(s=>(s.status||'').toUpperCase()!=='DELETED');
@@ -62,7 +71,7 @@ try {
         await new Promise(r=>setTimeout(r,10000));
       }
       out.push(`ECS 归零(非DELETED=0)=${zero}`);
-      ok = active && zero;
+      ok = active && delOk && zero;
     } else { out.push("CREATE_FAIL: "+cr.out.slice(0,400)); }
   } else { out.push(`前置缺失 flavor=${!!flavor} image=${!!image} vpc=${!!vpcId} subnet=${!!subnetId} sg=${!!sg}`); }
 } catch(e){ out.push("THROW "+e.message); }
@@ -71,3 +80,4 @@ finally {
   try { if (vpcId) { await new Promise(r=>setTimeout(r,2000)); const d=hc(["VPC","DeleteVpc","--cli-region="+REGION,`--vpc_id=${vpcId}`]); out.push(`删VPC exit=${d.code}`); } } catch {}
 }
 land(EVD, import.meta, "D3-C1", ok?"PASS":"FAIL", ok?"ECS 最低配置 建→ACTIVE→删→归零":"ECS E2E 未闭环(见原因)", out.join("\n"));
+console.log("=== D3-C1 RETRY2 DONE ===");
