@@ -1,0 +1,29 @@
+flavor=c6.large.2 (vcpus=2 ram=4096)
+镜像=02a17486-1214-4e42-8da7-7d200cac585e CentOS 7.9 64bit min_disk=10
+安全组=3befcd3f-1829-46a0-8268-c9f91127ea16 default
+CreateVpc exit=0 id=51d90041-65ce-49ff-b1dd-68077f6ea92c {
+  "vpc": {
+    "id": "51d90041-65ce-49ff-b1dd-68077f6ea92c",
+    "name": "devkit-e2e-1797109728164-vpc",
+    "descript
+CreateSubnet exit=0 id=855483ef-0b73-4f20-8bbc-0e21377779e5 {
+  "subnet": {
+    "id": "855483ef-0b73-4f20-8bbc-0e21377779e5",
+    "name": "devkit-e2e-1797109728164-subnet",
+    "de
+Create exit=0 {
+  "job_id": "ff808081a0ed145901a26c1665497eea",
+  "serverIds": [
+    "a26c41de-dba2-48ba-9771-eaf75db1fdc4"
+  ]
+}
+
+ECS 状态=ACTIVE ACTIVE=true
+Delete exit=0 {
+  "job_id": "ff808081a0ed145901a26c16e1c87f41"
+}
+
+ECS 归零=true
+删子网 exit=0 
+删VPC exit=0 
+终态归零: ECS devkit残留=0 VPC残留=0 子网残留=0
