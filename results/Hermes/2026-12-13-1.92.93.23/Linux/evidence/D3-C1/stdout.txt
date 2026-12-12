@@ -1,0 +1,24 @@
+flavor=c6.large.2 (vcpus=2 ram=4096)
+镜像=9c2f377e-7f49-4fdf-b0be-c6c8d3b96fde Huawei Cloud EulerOS 3.0 Standard 64 bit
+CreateVpc exit=0 id=11551c8b-bd8a-444c-b844-96354e655bd2
+CreateSubnet exit=0 id=0c44ed4f-505f-41f6-a7e3-19fd3ccfec08
+CreateSecurityGroup exit=0 id=a48e3c1c-c2ed-43cd-914e-2614c10dfc31 CreateSecurityGroup is a multi-version API, where the version (v3) is default. To specify another version, change the API name to 'CreateSecurityGroup
+Create exit=0 {
+  "job_id": "ff808081a0ed144001a26c18aad31359",
+  "serverIds": [
+    "0ebfd4d8-12c9-4412-8e2e-b5b947c067e4"
+  ]
+}
+
+ECS 状态=ACTIVE ACTIVE=true
+ACTIVE 后稳定等待 20s（防删除时序 race）
+Delete(第1次) exit=0 {
+  "job_id": "ff808081a0ed1f3901a26c19759f7b77"
+}
+
+name过滤残留=1 非DELETED=1 statuses=ACTIVE
+name过滤残留=1 非DELETED=1 statuses=ACTIVE
+ECS 归零(非DELETED=0)=true
+删安全组 exit=0 DeleteSecurityGroup is a multi-version API, where the version (v3) is default. To specify another version, change the AP
+删子网 exit=0
+删VPC exit=0
