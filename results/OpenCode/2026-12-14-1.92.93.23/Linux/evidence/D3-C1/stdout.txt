@@ -1,0 +1,35 @@
+flavor=c6.large.2 (vcpus=2 ram=4096)
+镜像=02a17486-1214-4e42-8da7-7d200cac585e CentOS 7.9 64bit min_disk=10
+安全组=f42e7156-2da0-461b-8089-248d607bac70 default
+CreateVpc exit=0 id=285fe21e-878d-414a-9b82-f557919b3e68 {
+  "vpc": {
+    "id": "285fe21e-878d-414a-9b82-f557919b3e68",
+    "name": "devkit-e2e-1797196675873-vpc",
+    "descript
+CreateSubnet exit=0 id=00328173-09f4-4407-bfe4-b81738927619 {
+  "subnet": {
+    "id": "00328173-09f4-4407-bfe4-b81738927619",
+    "name": "devkit-e2e-1797196675873-subnet",
+    "de
+Create exit=0 {
+  "job_id": "ff808081a0ed144001a271451a2f17de",
+  "serverIds": [
+    "fb9b16b9-91a5-4df0-9256-ba6273fa2c45"
+  ]
+}
+
+ECS 状态=ACTIVE ACTIVE=true
+Delete exit=0 {
+  "job_id": "ff808081a0ed1f4501a271456e6c3f5f"
+}
+
+ECS 归零=false
+删子网 exit=0 {
+  "code": "VPC.0209",
+  "message": "subnet is still used ,such as computer,LB."
+}
+Failed to get terminal width. The de
+删VPC exit=0 {
+  "code": "VPC.0104",
+  "message": "{\"NeutronError\":{\"message\":\"Router contains subnets, please delete subnet fir
+终态归零: ECS devkit残留=1 VPC残留=1 子网残留=1
