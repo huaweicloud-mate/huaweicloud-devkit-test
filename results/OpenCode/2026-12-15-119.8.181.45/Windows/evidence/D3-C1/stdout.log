@@ -1,0 +1,34 @@
+{
+  "caseId": "D3-C1",
+  "status": "PASS",
+  "why": "ECS 全生命周期闭环：VPC+子网+ECS 创建→ACTIVE→删除→VPC/子网/ECS 归零（零残留）",
+  "executedAt": "20261215050426",
+  "result": {
+    "pre": {
+      "ecs": 0
+    },
+    "vpcId": "135cf23d-ada4-401c-8933-91d7e7703e49",
+    "subId": "629a3306-675c-4a44-9b3e-e0dfa23f3e3b",
+    "serverId": "1e746eb8-2c48-432f-a2d0-a35c5ab50b9f",
+    "create": {
+      "reached": "ACTIVE",
+      "error": null
+    },
+    "cleanup": {
+      "ecsGone": true,
+      "subGone": true,
+      "vpcGone": true
+    },
+    "post": {
+      "ecs": 0,
+      "subGone": true,
+      "vpcGone": true
+    },
+    "zeroResidue": true
+  },
+  "timeline": [
+    "createVpc:{\"id\":\"135cf23d-ada4-401c-8933-91d7e7703e49\",\"status\":\"CREATING\"}",
+    "createSubnet:{\"id\":\"629a3306-675c-4a44-9b3e-e0dfa23f3e3b\"}",
+    "createEcs:{\"job_id\":\"ff808081a0ed144001a2765f20081e04\",\"serverIds\":[\"1e746eb8-2c48-432f-a2d0-a35c5ab50b9f\"]}"
+  ]
+}
