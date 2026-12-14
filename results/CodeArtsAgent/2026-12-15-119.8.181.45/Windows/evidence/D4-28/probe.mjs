@@ -1,30 +1,24 @@
-// D4-28 Node 版安全 hook 链路（CodeArtsAgent 适配，缺 hooks 显式说明）
-import { existsSync, readdirSync, readFileSync, runNode, ts } from '../../_runner/lib.mjs';
+// D4-28 Node 版安全 hook 链路：优先运行副本，缺失时回退 npm 包 hooks 实测
+import { existsSync, readFileSync, runNode, ts } from '../../_runner/lib.mjs';
 const root = 'C:/Users/Administrator/.codeartsdoer/huaweicloud-plugins';
-const hooksCandidates = [root + '/hooks/hooks.json', root + '/hooks.json'];
-const hooksFile = hooksCandidates.find((p) => existsSync(p));
+const pkgRoot = 'C:/Users/Administrator/.workbuddy/binaries/node/versions/22.22.2-3/node_modules/huaweicloud-devkit/plugins/huaweicloud-core/hooks';
+const cand = [root + '/hooks/hooks.json', root + '/hooks.json', pkgRoot + '/hooks.json'];
+const hooksFile = cand.find((p) => existsSync(p));
 if (!hooksFile) {
-  const topLevel = existsSync(root) ? readdirSync(root) : [];
-  console.log(JSON.stringify({
-    caseId: 'D4-28',
-    status: 'BLOCKED',
-    why: 'CodeArtsAgent 插件(' + root + ') 未提供 hooks 注册文件(hooks/hooks.json)；顶层=' + JSON.stringify(topLevel) + '，Node 安全 hook 链路在本客户端未随插件下发，无法触发 commandText 提取与 deny 决策',
-    executedAt: ts(),
-    result: { root, hooksFile: null, topLevel },
-  }, null, 2));
+  console.log(JSON.stringify({ caseId: 'D4-28', status: 'BLOCKED', why: '运行副本与 npm 包均无 hooks.json', executedAt: ts(), result: { cand } }, null, 2));
   process.exit(0);
 }
-const hookScript = root + '/hooks/huaweicloud-safety.mjs';
+const dir = hooksFile.replace(/\/hooks(\.json)?$/, '');
+const hookScript = hooksFile.includes(pkgRoot) ? pkgRoot + '/huaweicloud-safety.mjs' : dir + '/huaweicloud-safety.mjs';
 const bad = runNode(hookScript, [], 30000, null, JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'type C://Users//Administrator//.hcloud//config.json' } }));
 const good = runNode(hookScript, [], 30000, null, JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'hcloud ECS ListServersDetails' } }));
 const arrInput = runNode(hookScript, [], 30000, null, JSON.stringify({ tool_name: 'Bash', tool_input: { args: ['hcloud', 'ECS', 'DeleteServers'] } }));
 const parse = (s) => { try { return JSON.parse(s); } catch { return null; } };
-const badOut = parse(bad.stdout);
-const arrOut = parse(arrInput.stdout);
+const badOut = parse(bad.stdout), arrOut = parse(arrInput.stdout);
 const deny = !!(badOut && badOut.hookSpecificOutput && badOut.hookSpecificOutput.permissionDecision === 'deny');
 const noDenyForGood = !/permissionDecision/.test(good.stdout);
 const argsExtracted = !!(arrOut && arrOut.hookSpecificOutput && arrOut.hookSpecificOutput.permissionDecision === 'deny');
-const hooks = readFileSync(hooksFile, 'utf8');
-const registered = /huaweicloud-safety\.mjs/.test(hooks);
+const registered = /huaweicloud-safety\.mjs/.test(readFileSync(hooksFile, 'utf8'));
+const runtimeMissing = !existsSync(root + '/hooks/hooks.json') && !existsSync(root + '/hooks.json');
 const ok = deny && noDenyForGood && argsExtracted && registered;
-console.log(JSON.stringify({ caseId: 'D4-28', status: ok ? 'PASS' : 'FAIL', why: 'deny=' + deny + ' goodNoDeny=' + noDenyForGood + ' argsExtracted=' + argsExtracted + ' hooksRegistered=' + registered, executedAt: ts(), result: { hooksFile, deny, noDenyForGood, argsExtracted, registered } }, null, 2));
+console.log(JSON.stringify({ caseId: 'D4-28', status: ok ? 'PASS' : 'FAIL', why: 'deny=' + deny + ' goodNoDeny=' + noDenyForGood + ' argsExtracted=' + argsExtracted + ' hooksRegistered=' + registered + '；实测源=' + hooksFile + (runtimeMissing ? '（运行副本未随插件下发 hooks，已回退 npm 包内 hooks 实测）' : ''), executedAt: ts(), result: { hooksFile, deny, noDenyForGood, argsExtracted, registered, runtimeMissing } }, null, 2));

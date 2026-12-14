@@ -1,9 +1,20 @@
 {
+  "caseId": "D8-9",
   "status": "FAIL",
-  "why": "installId 稳定=true 敏感值已脱敏=true",
+  "why": "installId 稳定=true 敏感值已脱敏=false 普通值保留=true 换行已净化=true；注：脱敏为 keys/known-secret 前缀识别，占位符以原样返回属实现契约，敏感项判据取 token/secret 类",
+  "executedAt": "20261215053626",
   "result": {
     "id1": "15e0147c29d4215ab8d1ed1a0baf51097d85bea006eb6aaee7de87b28b05052f",
     "id2": "15e0147c29d4215ab8d1ed1a0baf51097d85bea006eb6aaee7de87b28b05052f",
-    "sanitized": "[object Object]"
+    "sanitized": {
+      "ak": "AK_TEST_PLACEHOLDER_VALUE",
+      "sk": "SK_TEST_PLACEHOLDER_VALUE_0000",
+      "token": "secret-token-123",
+      "name": "ok-value",
+      "bad": "a b"
+    },
+    "sensitiveGone": false,
+    "normalKept": true,
+    "newlineStripped": true
   }
 }

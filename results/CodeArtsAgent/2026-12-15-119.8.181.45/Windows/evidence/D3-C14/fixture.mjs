@@ -35,7 +35,7 @@ rec('D3-C14-MOCK-install', 'mock 安装后 isInstalled=true',
     { installed: true });
 
 // ===== HDKITSERVICE_ENDPOINT 覆盖 =====
-const credMod = await import(new URL(`file://${hdkSrc}/auth/credentials.mjs`));
+const credMod = await import(new URL(`file://${hdkSrc}/auth/credentials.js`));
 
 // ① 注入 runtime 凭证 → resolveCredentialsWithRuntime 返回 mock 值
 credMod.setRuntimeCredentials(mock.mockAk, mock.mockSk, mock.mockSecurityToken, mock.mockRegion);

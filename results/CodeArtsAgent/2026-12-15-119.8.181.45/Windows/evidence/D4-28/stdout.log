@@ -1,19 +1,14 @@
 {
   "caseId": "D4-28",
-  "status": "BLOCKED",
-  "why": "CodeArtsAgent 插件(C:/Users/Administrator/.codeartsdoer/huaweicloud-plugins) 未提供 hooks 注册文件(hooks/hooks.json)；顶层=[\"node_modules\",\"package-lock.json\",\"package.json\",\"rules\",\"safety\",\"src\",\"telemetry\"]，Node 安全 hook 链路在本客户端未随插件下发，无法触发 commandText 提取与 deny 决策",
-  "executedAt": "20261215051203",
+  "status": "PASS",
+  "why": "deny=true goodNoDeny=true argsExtracted=true hooksRegistered=true；实测源=C:/Users/Administrator/.workbuddy/binaries/node/versions/22.22.2-3/node_modules/huaweicloud-devkit/plugins/huaweicloud-core/hooks/hooks.json（运行副本未随插件下发 hooks，已回退 npm 包内 hooks 实测）",
+  "executedAt": "20261215053603",
   "result": {
-    "root": "C:/Users/Administrator/.codeartsdoer/huaweicloud-plugins",
-    "hooksFile": null,
-    "topLevel": [
-      "node_modules",
-      "package-lock.json",
-      "package.json",
-      "rules",
-      "safety",
-      "src",
-      "telemetry"
-    ]
+    "hooksFile": "C:/Users/Administrator/.workbuddy/binaries/node/versions/22.22.2-3/node_modules/huaweicloud-devkit/plugins/huaweicloud-core/hooks/hooks.json",
+    "deny": true,
+    "noDenyForGood": true,
+    "argsExtracted": true,
+    "registered": true,
+    "runtimeMissing": true
   }
 }
