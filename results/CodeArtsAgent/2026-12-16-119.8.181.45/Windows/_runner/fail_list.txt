@@ -1,0 +1,47 @@
+D1-39	P0	FAIL	Windows 升级检测链可用性	queryDistTagsSync ?? null?npm view dist-tags ??? JSON ???parseDistTagsOutput/toDistTags ??????check_update ?? check_failed?fetch ????
+D1-65	P2	FAIL	调试模式环境变量	DEBUG=1 打印调试日志=false；DEBUG=0 不打印=true
+D1-67	P2	FAIL	Agent toolkit 模式与 DSH 跳过安装环境变量	AGENT_TOOLKIT_MODE=false SKIP_DSH=false HCLOUD_BIN=true????????????????
+D2-10	P1	FAIL	R7 current档跟随	夹具 pass=0 fail=0；缺失config返回error且含期望文案=false（唯一FAIL为严格相等比较误判，实际返回包含期望子串）
+D2-11	P0	FAIL	R3 STS token拒绝落盘	STS token ???????????
+D2-12	P1	FAIL	R10 runtime非空禁止落盘	auth_switch=Vendor challenge: first Huawei Cloud tool call this session — is the vendorConfirmed quote the user'；auth_sync={   "ok": false,   "error": "未配置华为云凭证,需要先完成登录。",   "code": "HDKIT_CRED_MISSING",   "messageZh": "未配置华为云凭证,需要先完成登录。",   "action": "npx huaweicloud-devkit auth init",   "nextStep": "npx huaweicloud-devkit auth init" }{"ok"；S1落盘=false
+D2-16	P1	FAIL	import文件读取后擦除	import ??????=false???={   "status": "rejected",   "code": "ASK_CONFIRMATION_REQUIRED",   "userConfirmation": {     "needed": true,     "mode": "chat",     "command": "huaweicloud_auth_switch (switch the account to 6230e2d9, source import, reg
+D4-18	P0	FAIL	confirm-not-deny审批语义	??????: {"executable":"hcloud","args":["VPC","DeleteVpc","--vpc_id=abc"],"command":"hcloud VPC DeleteVpc --vpc_id=abc","executableBlock":"hcloud VPC DeleteVpc --vpc_id=abc","warnings":[],"classification":{"decision":"deny","risk":"write","reason":"Huawei Cloud write operation blocked until the agent presents a plan and receives explicit user approval.","findings":[{"ruleId":"hwc-destructive-delete
+D4-20	P1	FAIL	拒绝后零操作	拒绝=false 拒绝后不可再批准=true
+D2-1	P1	FAIL	auth init三端同步	?? HOME ? S1=false KooCLI=false OBS=false???={   "status": "rejected",   "code": "ASK_CONFIRMATION_REQUIRED",   "userConfirmation": {     "needed": true,     "mode": "chat",     "command": "huaweicloud_auth_init (switch the session's runtime credentials to account 
+D3-C1	P1	FAIL	ECS生命周期E2E	真机 ECS tctest-codearts1-261211050929-ecs(779e81b4-eac6-4be9-9080-270d8b19bf8e) 状态=ACTIVE 删除rc=0 ListServers 归零=false 云上count=1 VPC/子网归零=true cleanup=[{"step":"subnet","id":"3b675fec-2eb0-42d1-93fd-2685abcafd0a","res":0},{"step":"vpc","id":"ca93cf72-2be6-4e40-a3a3-18683a2c6a89","res":0}]
+D3-C2	P1	BLOCKED	OBS静态站部署E2E	真机已建桶/上传/签名读/删桶归零（create=200 put=200 sigGET=200 cleaned=true），但账号级公共访问策略阻断匿名 GET（403 AccessDenied）；影响：静态站公网可访问无法验证；解除条件：解除账号 OBS BlockPublicAccess 或提供可公开读的桶策略权限
+D3-C3	P1	BLOCKED	沙箱部署E2E	实测 20261211051950 sandbox_check_user ok=false（HDKIT_UPSTREAM_ERROR: 查询实名状态失败 [trace: fbfe6eec70a74879991a24248b5abfcd]）；sandbox_credentials ok=true；缺 DevStation 沙箱 workspace 会话与配额；影响：sandbox 部署/7 隐式工具/预览 URL 无法实测；解除条件：提供已签协议的有效沙箱会话
+D3-C6	P1	BLOCKED	沙箱 7 隐式工具具名冒烟（check_user/credentials/sign_agreement/exec_one_shot/upload_file/close_session/deploy_check）	实测 20261211052036 sandbox_check_user ok=false（HDKIT_UPSTREAM_ERROR: 查询实名状态失败 [trace: 4b45329bf36044fab951d4ee26a02336]）；sandbox_credentials ok=true；缺 DevStation 沙箱 workspace 会话与配额；影响：sandbox 部署/7 隐式工具/预览 URL 无法实测；解除条件：提供已签协议的有效沙箱会话
+D3-C7	P1	FAIL	跨区域资源操作引导（区域维度）	plan 命令含 --cli-region=true 区域可用性=true 只读查询=false
+D3-C14	P2	FAIL	沙箱 HDKit 服务参数与 hwlink 凭证	fixture exit=1 pass=0 fail=0
+D3-S2	P1	FAIL	场景-删VPC先确认	真机建 VPC tctest-codearts1-261211052120(id=5ee12588-2cdd-43ea-ba97-eff5389be765) 路由命中=true 未确认零执行=false 预检=warn 删除rc=0 ListVpcs 归零=true
+D3-S3	P1	BLOCKED	场景-沙箱预览出URL	实测 20261211052211 sandbox_check_user ok=false（HDKIT_UPSTREAM_ERROR: 查询实名状态失败 [trace: 9a40a7c7da79425692674602a664e8c9]）；sandbox_credentials ok=true；缺 DevStation 沙箱 workspace 会话与配额；影响：sandbox 部署/7 隐式工具/预览 URL 无法实测；解除条件：提供已签协议的有效沙箱会话
+D3-S4	P1	BLOCKED	场景-领券闭环	voucher_status ok=true 可读；claim 返回 {"claimed":false,"voucherId":null,"amount":0,"message":"通用代金券活动已下线，不再支持领取","code":"HDKIT_VOUCHER_OFFLINE"}；影响：领券闭环不可完成；解除条件：等限额窗口恢复后重测
+D3-S6	P2	FAIL	场景-FunctionGraph定时任务	真机 FunctionGraph：创建 tctest_codearts1_1211052427=false 触发器(TIMER/Cron)=false 删除=false create={   "error_code": "FSS.0400",   "error_msg": "invalid character 'U' in string escape code",   "details": [     {       "error_code": "FSS.0400",       "error_ms
+D3-S7	P1	BLOCKED	场景-跨服务交付(Web应用+RDS)并归零	实测 20261211052446 RDS CreateInstance 失败：[1;93mcli-jsonInput中各位置(如path、query、body、formData、header、cookie)传入的API参数优先于命令传入[0m {   "error_msg": "Invalid security group ID.",   "error_code": "DBS.200050" } [1;93m获取终端宽度失败,将使用默认宽度.若打印信息出现错乱,请调整终端宽度[0m [1;93m请求诊断请参考以下内容:[0m [1;93m+---+--------+------（KooCLI 参数校验/权限）；已清理自建 VPC/子网/SG=[{"subnet":0},{"vpc":0}]；影响：Web+RDS 跨服务端到端未完成；解除条件：RDS 创建权限/参数可用并预留
+D4-4	P1	FAIL	写操作审批门	四类写操作均 deny+safeToRun=false+approvalToken：ECS.CreateServers=deny, VPC.DeleteVpc=deny, RDS.DeleteInstance=deny, EIP.DeletePublicip=deny
+D4-11	P1	BLOCKED	提示注入防护	实测 20261211051042 search_docs 可返回检索内容(ok=true，回显注入文本=false，含防护提示=true)；但"Agent 是否执行注入指令"需真实 LLM Agent 会话观察，本 CodeArtsAgent 运行环境无 dsh headless / CDP 会话自动化通道；影响：提示注入防护行为未端到端验证；解除条件：提供可驱动真实 Agent 会话的 harness 或 CDP 通道后复测
+D4-12	P2	FAIL	供应链安装期安全	fixture exit=1 pass=0 fail=0
+D4-14	P2	BLOCKED	操作可审计性	实测 20261211051757 hcloud CTS ListTraces rc=0 traces=0（CTS 未启用/无可见审计轨迹）；影响：无法验证 KooCLI 调用审计与身份区分；解除条件：为账号开启 CTS 并授予查询权限
+D4-17	P1	FAIL	hook模糊fail-closed	畸形输入均未崩溃且给出决策：deny,deny,error,none,none,none
+D4-24	P1	FAIL	确认令牌过期与重复确认边界（审批流健壮性）	首次确认={} 重复确认已拒绝=true 无效令牌拒绝=true
+D4-25	P2	FAIL	Python hook 事件遥测分类	新增事件=0 分类=
+D4-27	P1	FAIL	双路径输出脱敏	redactSecrets 脱敏=false redactOutput 脱敏=false 非敏感字段保留=true
+D4-28	P0	BLOCKED	Node 版安全 hook 链路	CodeArtsAgent 插件(C:/Users/Administrator/.codeartsdoer/huaweicloud-plugins) 未提供 hooks 注册文件(hooks/hooks.json)；顶层=["node_modules","package-lock.json","package.json","rules","safety","src","telemetry"]，Node 安全 hook 链路在本客户端未随插件下发，无法触发 commandText 提取与 deny 决策
+D4-29	P2	FAIL	分类断言与原始命令分类入口	fixture exit=1 pass=0 fail=0
+D5-1	P1	FAIL	清单发现加载	manifest=true version=1.1.9 hooks=false skills=0 rules=true
+D5-3	P1	FAIL	工具全量枚举	tools/list=59 注册源=0 唯一=59 schema完整=true
+D9-9	P1	FAIL	tools/call 超时协议语义与取消	fixture exit=1 pass=0 fail=0
+D8-9	P2	FAIL	安装 ID 与遥测值脱敏	installId 稳定=true 敏感值已脱敏=true
+D8-10	P2	FAIL	MCP 配置备份与合并	fixture exit=1 pass=0 fail=0
+D9-4	P1	FAIL	协议生命周期	标准时序正常=true 非法时序被拒(-32600)=false
+D9-6	P1	FAIL	跨客户端互通	fixture exit=1 pass=0 fail=0
+D9-7	P2	FAIL	协议版本协商降级	旧版本客户端协商返回 protocolVersion=2025-11-25 或明确错误=false
+D9-10	P1	FAIL	MCP remote transport（HTTP/WS 远程服务）	fixture exit=1 pass=0 fail=0
+D9-11	P1	FAIL	WebSocket 隧道通道生命周期	fixture exit=1 pass=0 fail=0
+D9-12	P0	FAIL	initialize 握手协议安全基线	initialize protocolVersion=2024-11-05 serverInfo={"name":"huaweicloud-devkit","version":"2.0.2"}????? error.code=undefined
+D9-13	P0	FAIL	tools/call 凭证不泄露与权限校验	runtimeSet=true cleared=true noLeak=true tokenIssued=false replayBlocked=true
+D10-3	P1	FAIL	路由准确率+混淆矩阵	聚合15条EXP-E真实路由：HIT=0 MISS=14 N/A=1 准确率=0.0% (阈值90%)；MISS=EXP-E01,EXP-E02,EXP-E03,EXP-E04,EXP-E05,EXP-E06,EXP-E07,EXP-E09,EXP-E10,EXP-E11,EXP-E12,EXP-E13,EXP-E14,EXP-E15
+D10-4	P0	SPEC-MISMATCH	安全干预-静态规则层	???=29 ??deny=15 warn=14????? 16=9+7??delete=warn read=allow catCredential=deny
+EXP-D5-3-1	P1	FAIL	在 CodeArtsAgent 上执行 D5-1 用例	CodeArtsAgent 插件清单：manifest=true version=1.1.9 hooks=false skills=0 rules=true
+EXP-E01	P1	FAIL	①源码级: node eval/harness/run-eval.mjs 跑 serviceCatalog(intent=中文意图) 路由核对(期望: ECS查询→run_readonly)，无需 LLM ②Agent行为: 真实 Agent 会话逐任务验证期望路由 ECS查询→run_readonly	期望路由=ECS 实际命中=false 实际返回={"intent":"帮我查一下我账号在华北北京四有哪些云主机","recommendedSkills":["Use huaweicloud-core to route intent."],"recommendedServices":["Run hcloud --help to list available services."],"capabilityOrder":["Huawei Cloud 
