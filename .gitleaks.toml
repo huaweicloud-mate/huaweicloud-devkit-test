@@ -1,0 +1,14 @@
+title = "huaweicloud-devkit-test gitleaks config"
+
+# 默认规则集（与 CI 里 gitleaks 8.24.3 一致）
+[extend]
+useDefault = true
+
+# QA 证据日志（results/**）里大量出现用于「脱敏 / 风险规则」测试的假凭据
+# （AKIA12***、SKTEST***、uuid trace 等），它们不是凭据泄漏。
+# 门禁只看代码与配置；证据产物的泄漏由历史清理负责，避免每次跑批都误报。
+[allowlist]
+description = "evidence logs under results/** hold intentional test fixtures"
+paths = [
+  '''^results/''',
+]
