@@ -1,0 +1,41 @@
+name: gitleaks secret scan
+
+# 触发时机：
+#   1. 每个 PR —— 检查本次提交，防止再把真凭据带进来
+#   2. 每周一全量复扫（schedule）—— 兜底捕获直接推送到 main 的提交
+#   3. 手动 workflow_dispatch
+# 注意：results/**（QA 证据日志，内含故意造的假凭据）已在 .gitleaks.toml 里 allowlist，
+#       机器人每天刷看板/汇总的提交不会因为证据目录而失败。
+on:
+  pull_request:
+  schedule:
+    - cron: '40 2 * * 1'          # 每周一 02:40 UTC（10:40 CST）
+  workflow_dispatch:
+
+concurrency:
+  group: gitleaks
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: gitleaks secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz -o gitleaks.tgz
+          tar -xzf gitleaks.tgz gitleaks
+
+      - name: Scan full history
+        run: ./gitleaks git --no-banner --exit-code 1 -c .gitleaks.toml --log-opts="--all" .
